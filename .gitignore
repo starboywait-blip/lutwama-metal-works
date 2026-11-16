@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Live data and secrets: never commit these
+server/database/*.db
+server/database/*.db-shm
+server/database/*.db-wal
+server/database/.token_secret
+public/uploads/*
+!public/uploads/.gitkeep

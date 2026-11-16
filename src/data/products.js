@@ -1,0 +1,261 @@
+export const CATEGORIES = [
+  "All",
+  "Gates & Security Doors",
+  "Windows & Burglar Proofing",
+  "Metallic Furniture (Chairs, Dining Tables & Desks)",
+  "Structural & Commercial (Roof Trusses, Car Shades & Containers)"
+];
+
+export const PRODUCTS = [
+  {
+    id: "gate-double-leaf",
+    name: "Double-Leaf Sliding Security Gate (Heavy Gauge Mild Steel)",
+    category: "Gates & Security Doors",
+    price: 2400000,
+    priceFormatted: "UGX 2,400,000",
+    image: "/images/products/gate-1.jpg",
+    fallbackIcon: "ShieldAlert",
+    isQuoteBased: false,
+    badge: "Best Seller",
+    materialGauge: "14-Gauge (2.0mm) Cold-Rolled Mild Steel Tubing & Heavy-Duty Solid Plate",
+    dimensions: "Standard: 4.2m width x 2.2m height (Custom site sizing available)",
+    finish: "Anti-rust red oxide primer + Double automotive acrylic polyurethane topcoat (Matte or Gloss Black/Bronze)",
+    shortDescription: "Heavy-duty sliding security gate engineered with industrial ball-bearing rollers, hardened lock housing, and anti-lift top guides.",
+    fullDescription: "Manufactured right here in our Kibuye workshop using heavy 14-gauge structural square hollow sections (SHS). Engineered specifically for residential compounds, commercial perimeters, and industrial parks in Kampala and Wakiso. Features anti-corrosion red oxide base coat, high-tolerance bottom guide track, heavy forged steel hinges, and motorized automation prep.",
+    specifications: [
+      { label: "Main Frame", value: "75mm x 50mm x 2.0mm RHS (Rectangular Hollow Section)" },
+      { label: "Internal Infill", value: "40mm x 40mm x 1.5mm SHS + 1.2mm Sheet Metal Panels" },
+      { label: "Wheel Assembly", value: "Dual 100mm V-Groove hardened steel bearings" },
+      { label: "Locking System", value: "Recessed multi-point deadlock box with padlock shackle guard" },
+      { label: "Corrosion Protection", value: "Zinc phosphate red oxide dip & weather-resistant topcoat" },
+      { label: "Installation", value: "Includes anchor bolts, top guide roller brackets & track casting guide" }
+    ]
+  },
+  {
+    id: "door-reinforced-security",
+    name: "Reinforced Steel Front Security Door",
+    category: "Gates & Security Doors",
+    price: 950000,
+    priceFormatted: "UGX 950,000",
+    image: "/images/products/door-1.jpg",
+    fallbackIcon: "DoorClosed",
+    isQuoteBased: false,
+    badge: "High Security",
+    materialGauge: "16-Gauge (1.5mm) Steel Frame with Reinforced Internal Ribs",
+    dimensions: "900mm width x 2,100mm height (Single leaf standard frame)",
+    finish: "Red Oxide Primer + Hammered Antique Bronze / Midnight Black Enamel",
+    shortDescription: "Ultra-rigid security entrance door complete with 4-way anti-crowbar locking points and heavy steel subframe.",
+    fullDescription: "Constructed with solid internal horizontal steel ribs, double-skin cold-pressed steel face, and anti-jemmy flange edges. Designed to resist cutting, prying, and heavy impact, while providing an executive aesthetic for residential houses, offices, and commercial establishments in Uganda.",
+    specifications: [
+      { label: "Door Leaf Thickness", value: "45mm reinforced composite core" },
+      { label: "Frame Material", value: "100mm x 50mm pressed steel architrave profile" },
+      { label: "Hinges", value: "3x 120mm greasable ball-bearing steel butt hinges" },
+      { label: "Lockset", value: "Heavy-duty 3-bolt deadlock mortise with brass cylinder" },
+      { label: "Peephole / Hardware", value: "Includes wide-angle 180° optical door viewer & brass handle" }
+    ]
+  },
+  {
+    id: "window-burglar-grill",
+    name: "Modern Geometric Window Burglar Proofing Grill",
+    category: "Windows & Burglar Proofing",
+    price: 280000,
+    priceFormatted: "UGX 280,000 (per unit)",
+    image: "/images/products/window-1.jpg",
+    fallbackIcon: "Grid",
+    isQuoteBased: false,
+    badge: "Architectural",
+    materialGauge: "16mm Solid Square Bar & 25mm Flat Bar Frame",
+    dimensions: "Standard 1,200mm x 1,500mm (Fabricated to your window reveal specs)",
+    finish: "Rust-Inhibitive Base Coat + Electrostatic Satin White / Charcoal Grey",
+    shortDescription: "Contemporary geometric architectural burglar bars that maximize daylight and ventilation while offering uncompromising intrusion deterrence.",
+    fullDescription: "Escape the dated prison-bar look with our modern architectural geometric metal grills. Fully welded with seamless T-joints and ground smooth for a clean contemporary facade. Fastened directly into concrete ring beams using expansion anchor bolts.",
+    specifications: [
+      { label: "Core Bar Stock", value: "16mm solid cold-drawn square steel bar" },
+      { label: "Outer Frame", value: "25mm x 25mm x 2.0mm angle iron or square tubing" },
+      { label: "Weld Method", value: "Continuous fillet MIG welding, ground flush" },
+      { label: "Fastening", value: "Concealed 10mm masonry anchors (included)" },
+      { label: "Warranty", value: "10-Year structural integrity guarantee" }
+    ]
+  },
+  {
+    id: "table-dining-6seater",
+    name: "Metallic 6-Seater Dining Table (Steel Frame & Top Options)",
+    category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
+    price: 850000,
+    priceFormatted: "UGX 850,000",
+    image: "/images/products/dining-table-1.jpg",
+    fallbackIcon: "Layers",
+    isQuoteBased: false,
+    badge: "Handcrafted",
+    materialGauge: "50mm x 50mm x 2.0mm Industrial Box Section & Hardwood / Steel Sheet Top",
+    dimensions: "1,800mm (L) x 900mm (W) x 760mm (H)",
+    finish: "Matte Black Powder-Coat Look / Oven-Baked Industrial Enamel + Treated Teak/Mugavu Wood Top",
+    shortDescription: "Sturdy industrial dining table blending heavy-duty welded steel trestle legs with kiln-dried local timber or perforated steel top.",
+    fullDescription: "Perfect for homes, restaurants, café patios, and executive conference spaces. Our metal frame will never wobble, sag, or degrade under heavy daily usage. Fitted with floor-protective nylon leveling glides.",
+    specifications: [
+      { label: "Leg Construction", value: "50mm x 50mm welded trapezoid/X-frame steel" },
+      { label: "Top Material", value: "Choice of Solid Mugavu Hardwood (30mm) or Steel Plate" },
+      { label: "Weight Capacity", value: "350+ kg static load tested" },
+      { label: "Feet Leveling", value: "4x Heavy-duty adjustable threaded rubber pads" }
+    ]
+  },
+  {
+    id: "desk-office-study",
+    name: "Heavy-Duty Office & Study Metallic Desk",
+    category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
+    price: 450000,
+    priceFormatted: "UGX 450,000",
+    image: "/images/products/desk-1.jpg",
+    fallbackIcon: "Laptop",
+    isQuoteBased: false,
+    badge: "Ergonomic & Rugged",
+    materialGauge: "38mm x 38mm x 1.6mm Square Hollow Section",
+    dimensions: "1,200mm (L) x 600mm (W) x 750mm (H)",
+    finish: "Industrial Blue & Matte Black Powder Finish with Scratch-Resistant Top",
+    shortDescription: "Indestructible study and workstation desk with integrated steel cable grommet, book rack shelf, and reinforced crossbar.",
+    fullDescription: "Built to withstand decades of rigorous use in schools, universities, remote home offices, and commercial workspaces across Uganda. Can be disassembled or welded solid on request.",
+    specifications: [
+      { label: "Chassis", value: "Full perimeter steel subframe with cross-bracing" },
+      { label: "Desktop", value: "Heavy laminate over high-density core or 1.5mm folded steel" },
+      { label: "Under-Desk Rack", value: "Perforated steel book/CPU storage tray" },
+      { label: "Paint Coating", value: "Scratch-resistant industrial baked synthetic enamel" }
+    ]
+  },
+  {
+    id: "chairs-dining-cafe",
+    name: "Modern Metallic Dining / Café Chairs (Set of 4)",
+    category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
+    price: 520000,
+    priceFormatted: "UGX 520,000 (Set of 4)",
+    image: "/images/products/chairs-1.jpg",
+    fallbackIcon: "Armchair",
+    isQuoteBased: false,
+    badge: "Stackable Pack",
+    materialGauge: "22mm Round Steel Pipe (1.5mm wall thickness) & Ergonomic Bent Steel",
+    dimensions: "440mm (W) x 480mm (D) x 840mm (H) - Seat Height 450mm",
+    finish: "Vibrant Royal Blue / Industrial Matte Black / Raw Steel Clear-Coat",
+    shortDescription: "Ultra-durable, stackable commercial-grade metal chairs engineered for cafes, conference halls, verandas, and dining rooms.",
+    fullDescription: "A set of 4 precision-bent metallic chairs designed for both indoor and outdoor hospitality environments. Weatherproof rust-resistant finish ensures they endure Kampala's sun and rain without peeling.",
+    specifications: [
+      { label: "Quantity", value: "Set of 4 identical fabricated chairs" },
+      { label: "Tubing", value: "Continuous CNC mandrel-bent 22mm steel tubing" },
+      { label: "Seat Pan", value: "Formed steel backrest and contoured seat plate" },
+      { label: "Storage", value: "Stackable up to 8 chairs high" },
+      { label: "Floor Protection", value: "Non-marking heavy nylon leg caps" }
+    ]
+  },
+  {
+    id: "railing-staircase-balcony",
+    name: "Wrought Iron & Mild Steel Staircase Railing",
+    category: "Gates & Security Doors",
+    price: 350000,
+    priceFormatted: "UGX 350,000 (per meter)",
+    image: "/images/products/railing-1.jpg",
+    fallbackIcon: "Milestone",
+    isQuoteBased: false,
+    badge: "Custom Crafted",
+    materialGauge: "Solid 14mm Twisted Wrought Iron Spindles with Ergonomic Steel Handrail",
+    dimensions: "Fabricated to exact staircase rake / balcony length (900mm-1000mm height)",
+    finish: "Double Red Oxide Dip + Antique Gold Highlights or Satin Midnight Black",
+    shortDescription: "Elegant custom-forged staircase railings and balcony balustrades with decorative scrollwork or sleek minimalist horizontal bars.",
+    fullDescription: "Enhance your duplex, hotel, or commercial building with custom-bent wrought iron railings fabricated along Kibuye–Entebbe Road. Designed to meet safety building codes with child-safe spindle spacing.",
+    specifications: [
+      { label: "Handrail", value: "50mm x 25mm molded steel profile or 50mm tubular section" },
+      { label: "Spindle Spacing", value: "Maximum 100mm gap between balusters for child safety" },
+      { label: "Base Anchors", value: "M12 drop-in expansion shields directly anchored to tread slabs" },
+      { label: "Forging Details", value: "Hand-twisted center baskets and scroll finials" }
+    ]
+  },
+  {
+    id: "trusses-steel-roof",
+    name: "Custom Steel Roof Trusses (Design, Fabrication & Erection)",
+    category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
+    price: 3500000,
+    priceFormatted: "From UGX 3,500,000",
+    image: "/images/products/trusses-1.jpg",
+    fallbackIcon: "Triangle",
+    isQuoteBased: true,
+    badge: "Structural Engineering",
+    materialGauge: "Heavy-Gauge Angle Iron (50x50x4mm to 75x75x6mm) & Universal Beams",
+    dimensions: "Engineered spans from 6 meters up to 30+ meters clear span",
+    finish: "Industrial Grade Red Oxide Primer + Zinc Chromate Anti-Corrosion Spray",
+    shortDescription: "Engineered structural steel roof trusses for warehouses, churches, schools, factories, and residential developments.",
+    fullDescription: "Replace termite-prone timber with high-tensile structural steel roof trusses. We handle structural load calculation, workshop fabrication, transport, and on-site hoisting and crane erection across all regions of Uganda.",
+    specifications: [
+      { label: "Chord Material", value: "Equal Angle Iron (50x50x4mm up to 75x75x6mm) & RHS" },
+      { label: "Welding Code", value: "AWS D1.1 Certified Structural Welding" },
+      { label: "Purlin Clips", value: "Heavy 40x40x3mm cleats welded at 900mm centers" },
+      { label: "Inspection", value: "Full site joint verification and alignment" },
+      { label: "Pricing Structure", value: "Calculated per square meter / total tonnage after roof plan review" }
+    ]
+  },
+  {
+    id: "car-shade-2car",
+    name: "2-Car Heavy-Duty Steel Car Shade / Canopy",
+    category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
+    price: 2800000,
+    priceFormatted: "UGX 2,800,000",
+    image: "/images/products/car-shade-1.jpg",
+    fallbackIcon: "Car",
+    isQuoteBased: false,
+    badge: "UV & Storm Proof",
+    materialGauge: "100mm x 100mm x 3.0mm Structural Steel Posts & Curved Arch Rafters",
+    dimensions: "5.5m width x 5.0m depth x 2.4m clearance height (Parks 2 full-size SUVs)",
+    finish: "Red Oxide Base + Gloss White/Blue Industrial Enamel with 95% UV Shade Net / Polycarbonate",
+    shortDescription: "Cantilevered or 4-post steel parking canopy protecting vehicles from tropical downpours, tree sap, and scorching UV rays.",
+    fullDescription: "Engineered to withstand heavy gusts and tropical storms in Uganda. Ground posts anchored into 600mm deep concrete foundations with welded 12mm base plates. Available with waterproof shade fabric or translucent polycarbonate sheeting.",
+    specifications: [
+      { label: "Uprights", value: "100mm x 100mm x 3.0mm SHS Steel Columns" },
+      { label: "Rafter Arches", value: "75mm x 50mm curved structural tubular steel" },
+      { label: "Covering", value: "High-density 340 GSM UV-stabilized knitted shade cloth or Polycarbonate" },
+      { label: "Tension Hardware", value: "Stainless steel turnbuckles and PVC-coated wire ropes" },
+      { label: "Footing", value: "Cast-in-place concrete footings with 4x 16mm anchor studs per post" }
+    ]
+  },
+  {
+    id: "container-commercial-stall",
+    name: "Modified Commercial Container Stall / Office Fabrication (20ft / 40ft)",
+    category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
+    price: 6500000,
+    priceFormatted: "From UGX 6,500,000",
+    image: "/images/products/container-1.jpg",
+    fallbackIcon: "Container",
+    isQuoteBased: true,
+    badge: "Turnkey Modular",
+    materialGauge: "Corten Steel ISO Shipping Container + Heavy Reinforcement Framing",
+    dimensions: "20ft (6.0m x 2.4m x 2.6m) or 40ft (12.0m x 2.4m x 2.9m High Cube)",
+    finish: "Marine-Grade Anti-Rust Treatment + Custom Branding Exterior Colorway",
+    shortDescription: "Turnkey custom container fabrication for retail shops, pop-up restaurants, site offices, pharmacy stalls, and security kiosks.",
+    fullDescription: "Transformed at our Kibuye workshop: precision hydraulic door cutting, structural frame reinforcement, roller shutter installation, thermal roof insulation, electrical wiring conduit, and secure lockboxes.",
+    specifications: [
+      { label: "Base Structure", value: "Wind & water tight genuine ISO shipping container" },
+      { label: "Reinforcement", value: "100x50mm channel frames around all openings to prevent sagging" },
+      { label: "Openings", value: "Hydraulic gas-strut awning hatches or galvanized steel roller shutters" },
+      { label: "Security", value: "Anti-theft heavy lockbox enclosure for padlocks" },
+      { label: "Custom Options", value: "Insulated drywall ceiling, checker-plate aluminum flooring, AC ports" }
+    ]
+  },
+  {
+    id: "tank-stand-elevated",
+    name: "Elevated Water Tank Steel Stand (2,000L–5,000L capacity)",
+    category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
+    price: 1200000,
+    priceFormatted: "UGX 1,200,000",
+    image: "/images/products/tank-stand-1.jpg",
+    fallbackIcon: "Cylinder",
+    isQuoteBased: false,
+    badge: "High Load Certified",
+    materialGauge: "75mm x 75mm x 6mm Heavy Angle Iron Legs & Cross-Braces",
+    dimensions: "Base Platform 1.8m x 1.8m | Standard Heights: 3m, 4.5m, 6m",
+    finish: "Hot Red Oxide Anti-Corrosion Bath + High-Gloss Protective Enamel",
+    shortDescription: "Certified high-load structural steel tower engineered to safely elevate 2,000L to 5,000L water storage reservoirs for optimal gravity pressure.",
+    fullDescription: "Fabricated with double-diagonal cross bracing and gusset plate welded joints. Crucial for gravity water pressure in residential compounds, schools, health centers, and commercial farms around Uganda.",
+    specifications: [
+      { label: "Tower Columns", value: "4x 75mm x 75mm x 6mm Equal Angle Iron" },
+      { label: "Cross Bracing", value: "50mm x 50mm x 4mm angle iron in X-truss configuration" },
+      { label: "Platform Deck", value: "Full welded angle iron grid with checker plate or slotted steel slats" },
+      { label: "Safety Railing", value: "1.0m perimeter handrail with access ladder" },
+      { label: "Safe Working Load", value: "Rated for 6,000 kg total live water mass with 2.5x safety factor" }
+    ]
+  }
+];

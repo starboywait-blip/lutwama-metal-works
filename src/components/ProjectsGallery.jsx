@@ -1,0 +1,157 @@
+import React, { useState } from 'react';
+import { 
+  Building2, 
+  MapPin, 
+  Calendar, 
+  ShieldCheck, 
+  Star, 
+  ArrowRight, 
+  MessageSquare,
+  Wrench
+} from 'lucide-react';
+import { PROJECTS } from '../data/projects';
+import { getWhatsAppInquiryUrl } from '../utils/whatsapp';
+
+export default function ProjectsGallery() {
+  const [activeFilter, setActiveFilter] = useState("All");
+
+  const categories = ["All", "Gates & Security", "Car Shades", "Structural Steel", "Container Modification"];
+
+  const filteredProjects = activeFilter === "All"
+    ? PROJECTS
+    : PROJECTS.filter(p => p.category.includes(activeFilter) || activeFilter.includes(p.category));
+
+  return (
+    <section id="projects" className="bg-white py-16 lg:py-24 border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Section Header */}
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-royal-600 text-xs font-bold uppercase tracking-wider mb-3 border border-blue-100">
+            <Building2 className="w-4 h-4 text-royal-600" />
+            <span>Proven Craftsmanship</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-black text-navy-800 tracking-tight">
+            Recent Fabrication Projects Across Kampala
+          </h2>
+          <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+            From residential compound gates in Lubowa to heavy industrial roof trusses in Namanve Business Park. Take a look at recent structural installations completed by our Kibuye fabrication crew.
+          </p>
+
+          {/* Filter Pills */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveFilter(cat)}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                  activeFilter === cat
+                    ? 'bg-royal-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Projects Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProjects.map((project) => (
+            <div
+              key={project.id}
+              className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between"
+            >
+              <div>
+                {/* Blueprint Card Header */}
+                <div className="bg-navy-800 text-white p-5 relative overflow-hidden">
+                  <div 
+                    className="absolute inset-0 opacity-10 pointer-events-none"
+                    style={{
+                      backgroundImage: 'linear-gradient(#94A3B8 1px, transparent 1px), linear-gradient(90deg, #94A3B8 1px, transparent 1px)',
+                      backgroundSize: '16px 16px'
+                    }}
+                  />
+                  <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-blue-300 mb-2">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-royal-500" />
+                      {project.location}
+                    </span>
+                    <span className="bg-navy-900/80 px-2 py-0.5 rounded border border-navy-700">
+                      {project.duration}
+                    </span>
+                  </div>
+                  <h3 className="relative z-10 font-bold text-base text-white line-clamp-2">
+                    {project.title}
+                  </h3>
+                </div>
+
+                {/* Content */}
+                <div className="p-5 space-y-4">
+                  {/* Steel Specification Tag */}
+                  <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs">
+                    <span className="text-slate-600 font-mono text-[10px] uppercase block font-bold">
+                      Steel Standard & Coating:
+                    </span>
+                    <span className="font-semibold text-slate-800 block mt-0.5">
+                      {project.steelSpec}
+                    </span>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {project.description}
+                  </p>
+
+                  {/* Client Testimonial */}
+                  <div className="bg-blue-50/70 p-3.5 rounded-xl border border-blue-100 text-xs italic text-slate-700">
+                    <div className="flex items-center gap-1 text-amber-500 mb-1.5 not-italic">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                      ))}
+                    </div>
+                    {project.clientReview}
+                  </div>
+                </div>
+              </div>
+
+              {/* Card Footer WhatsApp Inquire */}
+              <div className="p-5 pt-0">
+                <a
+                  href={getWhatsAppInquiryUrl(`Hello Lutwama Metal Works, I saw your past project "${project.title}" in ${project.location} and would like a similar fabrication quote.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 hover:border-slate-300 font-bold text-xs py-2.5 rounded-xl transition-all shadow-sm"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-green-600 fill-current" />
+                  <span>Request Similar Build on WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom Banner */}
+        <div className="mt-12 bg-navy-900 rounded-3xl p-8 text-white text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 border border-navy-700">
+          <div>
+            <h3 className="text-xl font-black">Have an architectural drawing or custom design?</h3>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+              Send your blueprints, sketches, or site photos directly to our Kibuye engineering desk via WhatsApp for instant review and costing.
+            </p>
+          </div>
+          <a
+            href={getWhatsAppInquiryUrl("Hello Lutwama Metal Works, I have custom drawings/plans I want fabricated. Please review.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-royal-600 hover:bg-royal-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition-all shadow-md shrink-0"
+          >
+            <MessageSquare className="w-4 h-4 fill-current" />
+            <span>Send Blueprint to WhatsApp</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+  );
+}
