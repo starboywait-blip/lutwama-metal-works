@@ -33,7 +33,10 @@ function loadSecret() {
   if (process.env.TOKEN_SECRET && process.env.TOKEN_SECRET.length >= 32) {
     return process.env.TOKEN_SECRET;
   }
-  const secretPath = path.join(__dirname, 'database', '.token_secret');
+  const dataDir = process.env.DATA_DIR
+    ? path.resolve(process.env.DATA_DIR, 'database')
+    : path.join(__dirname, 'database');
+  const secretPath = path.join(dataDir, '.token_secret');
   try {
     return fs.readFileSync(secretPath, 'utf8').trim();
   } catch {

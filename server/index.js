@@ -120,7 +120,9 @@ function safeJsonParse(text, fallback) {
 /* Uploads (admin only)                                                */
 /* ------------------------------------------------------------------ */
 
-const uploadDir = path.resolve(__dirname, '../public/uploads');
+const uploadDir = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR, 'uploads')
+  : path.resolve(__dirname, '../public/uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -759,6 +761,20 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found.' });
 });
 
+/* ------------------------------------------------------------------ */
+/* Production: serve the built website (run `npm run build` first)     */
+/* ------------------------------------------------------------------ */
+
+const distDir = path.resolve(__dirname, '../dist');
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+  app.use(express.static(distDir, { index: false, maxAge: '1h' }));
+  // Any other page address returns the single-page app.
+  app.get(/^\/(?!api\/|uploads\/).*/, (req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+  console.log('Serving website from dist/');
+}
+
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
@@ -778,6 +794,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong.' });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Lutwama Metal Works Backend API running at http://localhost:${PORT}`);
 });

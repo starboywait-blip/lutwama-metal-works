@@ -8,7 +8,11 @@ import { hashPassword, isHashed } from './auth.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const dbDir = path.resolve(__dirname, './database');
+// On a host with a persistent disk, set DATA_DIR to its mount path (e.g. /var/data).
+// The database lives in DATA_DIR/database and uploads in DATA_DIR/uploads.
+const dbDir = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR, 'database')
+  : path.resolve(__dirname, './database');
 if (!fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }

@@ -62,3 +62,8 @@ disabled and replaced with a one-time random password.
 - Uploads are admin-only, images/videos only (no SVG), content-checked, and served as inert files.
 - Set `CORS_ORIGINS` to your real domain(s) and `TRUST_PROXY=1` behind a proxy in production. Use HTTPS.
 - Never commit or share `server/database/` or `public/uploads/` - they hold customer data and secrets.
+
+## Production (single server)
+`npm run build` then `npm start` serves the website and the API together on one port
+(`PORT`, default 5000). On a host with a persistent disk, set `DATA_DIR` to the disk's
+mount path so the database and uploads survive restarts and redeploys.
