@@ -12,7 +12,7 @@ import {
 import { useCart } from '../context/CartContext';
 import { OFFICIAL_PHONE_RAW } from '../utils/whatsapp';
 
-export default function Navbar({ onOpenQuoteModal, onOpenAdmin }) {
+export default function Navbar({ onOpenQuoteModal }) {
   const { totalItems, openCart } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -63,16 +63,6 @@ export default function Navbar({ onOpenQuoteModal, onOpenAdmin }) {
           {/* Right Action Icons & Buttons */}
           <div className="flex items-center gap-2 sm:gap-3">
             
-            {/* Admin Database Portal Button */}
-            <button
-              onClick={onOpenAdmin}
-              className="p-2.5 rounded-xl bg-navy-900 hover:bg-navy-700 text-blue-300 hover:text-white border border-navy-700 transition-all flex items-center gap-1.5 text-xs font-semibold"
-              title="Open Workshop SQLite Database & Orders Admin"
-            >
-              <Database className="w-4 h-4 text-royal-500" />
-              <span className="hidden xl:inline">Admin DB</span>
-            </button>
-
             {/* Shopping Cart Button */}
             <button
               onClick={openCart}
@@ -123,16 +113,6 @@ export default function Navbar({ onOpenQuoteModal, onOpenAdmin }) {
             </a>
           ))}
           <div className="pt-3 border-t border-navy-700 flex flex-col gap-2">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAdmin();
-              }}
-              className="w-full inline-flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-700 text-blue-300 text-sm font-semibold py-2.5 rounded-xl border border-navy-700 transition-all"
-            >
-              <Database className="w-4 h-4 text-royal-500" />
-              <span>Workshop Database & Orders Portal</span>
-            </button>
             <a
               href="#quote-builder"
               onClick={() => setMobileMenuOpen(false)}

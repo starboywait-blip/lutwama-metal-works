@@ -18,7 +18,14 @@ import AdminLogin from './components/AdminLogin';
 export default function App() {
   const [modalProduct, setModalProduct] = useState(null);
   const [quoteProduct, setQuoteProduct] = useState(null);
-  const [isAdminView, setIsAdminView] = useState(false);
+  // The admin is a private address: yoursite.com/admin (there is no public button for it).
+  const [isAdminView, setIsAdminView] = useState(
+    () => window.location.pathname.replace(/\/+$/, '') === '/admin'
+  );
+  const leaveAdmin = () => {
+    setIsAdminView(false);
+    window.history.replaceState({}, '', '/');
+  };
   const [adminUser, setAdminUser] = useState(() => {
     try {
       const savedUser = localStorage.getItem('lutwama_admin_user');
@@ -52,6 +59,23 @@ export default function App() {
     return () => window.removeEventListener('admin-unauthorized', onUnauthorized);
   }, []);
 
+  // Anonymous visit counter: once per browser session, never for the admin.
+  useEffect(() => {
+    if (isAdminView) return;
+    try {
+      if (sessionStorage.getItem('lutwama_visit_sent')) return;
+      sessionStorage.setItem('lutwama_visit_sent', '1');
+    } catch {
+      /* storage blocked: count this view anyway */
+    }
+    fetch('/api/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: window.location.pathname, referrer: document.referrer }),
+      keepalive: true
+    }).catch(() => {});
+  }, [isAdminView]);
+
   const handleLogout = () => {
     localStorage.removeItem('lutwama_admin_token');
     localStorage.removeItem('lutwama_admin_user');
@@ -64,7 +88,7 @@ export default function App() {
       return (
         <AdminLogin
           onLoginSuccess={(user) => setAdminUser(user)}
-          onCancel={() => setIsAdminView(false)}
+          onCancel={leaveAdmin}
         />
       );
     }
@@ -73,7 +97,7 @@ export default function App() {
       <AdminDashboard
         user={adminUser}
         onLogout={handleLogout}
-        onClose={() => setIsAdminView(false)}
+        onClose={leaveAdmin}
       />
     );
   }
@@ -87,7 +111,6 @@ export default function App() {
         {/* Sticky Navy Navbar */}
         <Navbar 
           onOpenQuoteModal={() => handleRequestQuote(null)} 
-          onOpenAdmin={() => setIsAdminView(true)}
         />
 
         {/* Main Sections */}

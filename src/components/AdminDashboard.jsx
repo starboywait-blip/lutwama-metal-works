@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { authFetch } from '../utils/api';
+import VisitorsPanel from './VisitorsPanel';
 import { 
   Database, 
   ShoppingBag, 
@@ -419,7 +420,8 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
             { id: 'quotes', label: 'Custom Quotes', count: quotes.length, icon: Calculator },
             { id: 'products', label: 'Product Catalog & Pricing', count: products.length, icon: Layers },
             { id: 'media', label: 'Media & Video Uploads', count: mediaList.length, icon: Film },
-            { id: 'messages', label: 'Inquiries', count: messages.length, icon: MessageSquare }
+            { id: 'messages', label: 'Inquiries', count: messages.length, icon: MessageSquare },
+            { id: 'visitors', label: 'Visitors', icon: TrendingUp }
           ].map((tab) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.id;
@@ -435,11 +437,13 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
               >
                 <Icon className="w-4 h-4" />
                 <span>{tab.label}</span>
-                <span className={`text-[11px] px-2 py-0.2 rounded-full font-mono ${
-                  isSelected ? 'bg-royal-600 text-white' : 'bg-slate-100 text-slate-700'
-                }`}>
-                  {tab.count}
-                </span>
+                {tab.count !== undefined && (
+                  <span className={`text-[11px] px-2 py-0.2 rounded-full font-mono ${
+                    isSelected ? 'bg-royal-600 text-white' : 'bg-slate-100 text-slate-700'
+                  }`}>
+                    {tab.count}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -932,6 +936,8 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         )}
 
         {/* TAB 5: MESSAGES */}
+        {activeTab === 'visitors' && <VisitorsPanel />}
+
         {activeTab === 'messages' && (
           <div className="space-y-4">
             {messages.length === 0 ? (

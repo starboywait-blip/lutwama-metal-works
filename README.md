@@ -33,6 +33,8 @@ npm.cmd run dev
 | **Database** | `server/database/lutwama.db` | SQLite database |
 
 ### Admin Login
+The admin is a private address with no public button: open `/admin` on your site
+(e.g. `http://localhost:5173/admin` locally, `https://yoursite.com/admin` online).
 There is **no default password**. The first time the server starts with an empty database it
 creates the admin account and prints a **one-time random password in the terminal** (or uses
 `ADMIN_USERNAME` / `ADMIN_PASSWORD` from your environment if set - see `.env.example`).
@@ -67,3 +69,9 @@ disabled and replaced with a one-time random password.
 `npm run build` then `npm start` serves the website and the API together on one port
 (`PORT`, default 5000). On a host with a persistent disk, set `DATA_DIR` to the disk's
 mount path so the database and uploads survive restarts and redeploys.
+
+## Alerts and visitors
+- **Alerts:** set `RESEND_API_KEY` + `NOTIFY_EMAIL_TO` (email) and/or `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
+  and you are notified of every new order, quote and message. Nothing is sent until these are set.
+- **Visitors:** the admin has a Visitors tab (daily visitors, phone vs computer, where people came from).
+  It uses no cookies and stores no IP addresses.

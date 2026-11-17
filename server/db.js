@@ -142,6 +142,17 @@ db.exec(`
     status TEXT DEFAULT 'Unread',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS visits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    day TEXT NOT NULL,
+    visitor TEXT NOT NULL,
+    path TEXT,
+    device TEXT,
+    referrer TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(day);
 `);
 
 // ---- Admin account setup (passwords are always stored hashed) ----

@@ -8,7 +8,8 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import db from './db.js';
-import { hashPassword, verifyPassword, signToken, requireAdmin } from './auth.js';
+import { hashPassword, verifyPassword, signToken, requireAdmin, anonymize } from './auth.js';
+import { notify, describeChannels } from './notify.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -347,6 +348,96 @@ app.delete('/api/media/:filename', requireAdmin, (req, res) => {
 });
 
 /* ------------------------------------------------------------------ */
+/* Visitor counter (anonymous, no cookies, no IP addresses stored)     */
+/* ------------------------------------------------------------------ */
+
+const TZ_HOURS = Number(process.env.TZ_OFFSET_HOURS ?? 3); // 3 = East Africa Time (Uganda)
+const dayString = (offsetDays = 0) =>
+  new Date(Date.now() + TZ_HOURS * 3600e3 + offsetDays * 864e5).toISOString().slice(0, 10);
+
+// Forget visit rows older than ~13 months.
+db.prepare('DELETE FROM visits WHERE day < ?').run(dayString(-400));
+
+const BOT_RE = /bot|crawl|spider|slurp|preview|monitor|uptime|headless|lighthouse|curl|wget|python|axios|node-fetch|go-http|java\//i;
+
+const visitLimiter = rateLimit({
+  ...limiterBase,
+  windowMs: 60 * 60 * 1000,
+  limit: 60,
+  message: { error: 'Too many requests.' }
+});
+
+app.post('/api/visit', visitLimiter, (req, res) => {
+  try {
+    const ua = String(req.headers['user-agent'] || '');
+    const visitPath = cleanStr(req.body?.path, 200);
+    if (!ua || BOT_RE.test(ua) || visitPath === null || !visitPath.startsWith('/') || visitPath.startsWith('/admin')) {
+      return res.status(204).end();
+    }
+
+    let referrer = 'direct';
+    const ref = cleanStr(req.body?.referrer, 300);
+    if (ref) {
+      try {
+        const host = new URL(ref).hostname.replace(/^www\./, '');
+        if (host && host !== req.hostname.replace(/^www\./, '')) referrer = host.slice(0, 100);
+      } catch {
+        /* not a valid URL: treat as direct */
+      }
+    }
+
+    const day = dayString();
+    db.prepare('INSERT INTO visits (day, visitor, path, device, referrer) VALUES (?, ?, ?, ?, ?)').run(
+      day,
+      anonymize(day, req.ip, ua),
+      visitPath,
+      /mobi|android|iphone|ipad/i.test(ua) ? 'mobile' : 'desktop',
+      referrer
+    );
+    res.status(204).end();
+  } catch (error) {
+    console.error('Visit log error:', error);
+    res.status(204).end(); // never bother the visitor
+  }
+});
+
+app.get('/api/admin/visits', requireAdmin, (req, res) => {
+  try {
+    const since = dayString(-29);
+    const rows = db
+      .prepare('SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM visits WHERE day >= ? GROUP BY day')
+      .all(since);
+    const byDay = new Map(rows.map((r) => [r.day, r]));
+
+    const daily = [];
+    for (let i = -29; i <= 0; i++) {
+      const d = dayString(i);
+      const r = byDay.get(d);
+      daily.push({ day: d, visitors: r ? Number(r.visitors) : 0, views: r ? Number(r.views) : 0 });
+    }
+    const sum = (list, k) => list.reduce((a, b) => a + b[k], 0);
+
+    res.json({
+      today: daily[daily.length - 1],
+      last7: { visitors: sum(daily.slice(-7), 'visitors'), views: sum(daily.slice(-7), 'views') },
+      last30: { visitors: sum(daily, 'visitors'), views: sum(daily, 'views') },
+      daily,
+      devices: db
+        .prepare('SELECT device AS name, COUNT(*) AS count FROM visits WHERE day >= ? GROUP BY device ORDER BY count DESC')
+        .all(since)
+        .map((r) => ({ name: r.name, count: Number(r.count) })),
+      referrers: db
+        .prepare('SELECT referrer AS name, COUNT(*) AS count FROM visits WHERE day >= ? GROUP BY referrer ORDER BY count DESC LIMIT 8')
+        .all(since)
+        .map((r) => ({ name: r.name, count: Number(r.count) }))
+    });
+  } catch (error) {
+    console.error('Error fetching visits:', error);
+    res.status(500).json({ error: 'Failed to retrieve visitor statistics' });
+  }
+});
+
+/* ------------------------------------------------------------------ */
 /* Dashboard stats (admin only)                                        */
 /* ------------------------------------------------------------------ */
 
@@ -563,6 +654,19 @@ app.post('/api/orders', publicFormLimiter, (req, res) => {
           notes,
           items: JSON.stringify(lines)
         });
+        notify(`New order ${id} - UGX ${total_amount.toLocaleString('en-US')}`, [
+          `Order: ${id}`,
+          `Customer: ${customer_name}`,
+          `Phone: ${customer_phone}`,
+          `Fulfilment: ${fulfillment_type}${delivery_address ? ' - ' + delivery_address : ''}`,
+          `Payment: ${payment_method}`,
+          '',
+          ...lines.map((l) => `- ${l.quantity} x ${l.name} (UGX ${l.price.toLocaleString('en-US')})`),
+          '',
+          `Delivery fee: UGX ${delivery_fee.toLocaleString('en-US')}`,
+          `Total: UGX ${total_amount.toLocaleString('en-US')}`,
+          ...(notes ? ['', `Notes: ${notes}`] : [])
+        ]);
         return res.status(201).json({
           success: true,
           orderId: id,
@@ -671,6 +775,17 @@ app.post('/api/quotes', publicFormLimiter, (req, res) => {
       const id = newId('QTE');
       try {
         insert.run({ id, ...fields });
+        notify(`New quote request ${id}`, [
+          `Quote: ${id}`,
+          `Customer: ${fields.customer_name}`,
+          `Phone: ${fields.customer_phone}`,
+          `Project: ${fields.project_type}`,
+          `Metal: ${fields.metal_type}`,
+          `Size: ${fields.dimensions}`,
+          `Finish: ${fields.finish}`,
+          `Location: ${fields.location}`,
+          ...(fields.notes ? [`Notes: ${fields.notes}`] : [])
+        ]);
         return res.status(201).json({
           success: true,
           quoteId: id,
@@ -742,6 +857,13 @@ app.post('/api/messages', publicFormLimiter, (req, res) => {
       `)
       .run(name, phone, service, message);
 
+    notify(`New message from ${name.slice(0, 60)}`, [
+      `From: ${name}`,
+      `Phone: ${phone}`,
+      `About: ${service}`,
+      '',
+      message
+    ]);
     res.status(201).json({
       success: true,
       messageId: Number(info.lastInsertRowid),
@@ -770,6 +892,8 @@ if (fs.existsSync(path.join(distDir, 'index.html'))) {
   app.use(express.static(distDir, { index: false, maxAge: '1h' }));
   // Any other page address returns the single-page app.
   app.get(/^\/(?!api\/|uploads\/).*/, (req, res) => {
+    // Keep the private admin address out of search engines.
+    if (req.path.replace(/\/+$/, '') === '/admin') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(path.join(distDir, 'index.html'));
   });
   console.log('Serving website from dist/');
@@ -796,4 +920,5 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Lutwama Metal Works Backend API running at http://localhost:${PORT}`);
+  console.log(`Order alerts: ${describeChannels()}`);
 });

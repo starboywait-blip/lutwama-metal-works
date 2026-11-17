@@ -93,3 +93,10 @@ export function requireAdmin(req, res, next) {
   req.admin = { id: payload.sub, username: payload.username };
   next();
 }
+
+/* ---------- Anonymous visitor id ---------- */
+// One-way keyed hash. Visitors are never stored as IP addresses, and because the
+// day is part of the input, the same person cannot be linked from one day to the next.
+export function anonymize(...parts) {
+  return crypto.createHmac('sha256', SECRET).update(parts.join('|')).digest('hex').slice(0, 24);
+}
