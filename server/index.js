@@ -892,6 +892,8 @@ if (fs.existsSync(path.join(distDir, 'index.html'))) {
   app.use(express.static(distDir, { index: false, maxAge: '1h' }));
   // Any other page address returns the single-page app.
   app.get(/^\/(?!api\/|uploads\/).*/, (req, res) => {
+    // A missing file (e.g. an image) must be a real 404, not the home page.
+    if (/\.[a-z0-9]{1,8}$/i.test(req.path)) return res.status(404).end();
     // Keep the private admin address out of search engines.
     if (req.path.replace(/\/+$/, '') === '/admin') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(path.join(distDir, 'index.html'));

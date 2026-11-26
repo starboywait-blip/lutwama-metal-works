@@ -38,7 +38,7 @@ export default function Catalog({ onViewDetails, onRequestQuote }) {
       if (sortBy === "name") return a.name.localeCompare(b.name);
       return 0; // default featured
     });
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [productsList, selectedCategory, searchQuery, sortBy]);
 
   return (
     <section id="catalog" className="bg-white py-16 lg:py-24 border-b border-slate-200">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ShieldAlert, 
   DoorClosed, 
@@ -34,6 +34,12 @@ const iconMap = {
 export default function ProductImage({ src, alt, fallbackIcon, category, className = "h-56 w-full" }) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  // When the picture changes (e.g. a newly uploaded photo arrives), try again from scratch.
+  useEffect(() => {
+    setHasError(false);
+    setIsLoaded(false);
+  }, [src]);
 
   const IconComponent = iconMap[fallbackIcon] || Hammer;
   const isVideo = src && (
