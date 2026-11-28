@@ -104,17 +104,24 @@ export default function App() {
 
   return (
     <CartProvider>
-      <div className="min-h-screen bg-white text-slate-800 flex flex-col selection:bg-royal-600 selection:text-white">
+      <div className="min-h-screen bg-concrete text-slate-800 flex flex-col">
+        {/* Keyboard users can jump past the header */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-royal-600 focus:text-white focus:px-4 focus:py-3 focus:font-display focus:font-bold focus:uppercase"
+        >
+          Skip to main content
+        </a>
         {/* Top Info Bar with live contact & workshop hours */}
         <TopInfoBar />
 
-        {/* Sticky Navy Navbar */}
+        {/* Sticky charcoal Navbar */}
         <Navbar 
           onOpenQuoteModal={() => handleRequestQuote(null)} 
         />
 
         {/* Main Sections */}
-        <main className="flex-1">
+        <main id="main" className="flex-1">
           <Hero />
           <TrustBadges />
           <Catalog 
@@ -126,7 +133,7 @@ export default function App() {
           <LocationContact />
         </main>
 
-        {/* Deep Navy Footer */}
+        {/* Charcoal Footer */}
         <Footer />
 
         {/* Slide-Out Shopping Cart Drawer */}

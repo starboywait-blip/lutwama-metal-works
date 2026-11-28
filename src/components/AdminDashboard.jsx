@@ -29,7 +29,8 @@ import {
   Film,
   Copy,
   Check,
-  Plus
+  Plus,
+  Wrench
 } from 'lucide-react';
 import { formatUGX } from '../utils/formatCurrency';
 import { WHATSAPP_NUMBER } from '../utils/whatsapp';
@@ -267,9 +268,16 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
     return matchesStatus && matchesSearch;
   });
 
+  // ---- shared presentation helpers (classes only) ----
+  const plate = 'bg-white border border-slate-300 shadow-industrial';
+  const emptyPlate = 'bg-white border-2 border-dashed border-slate-300 p-10 sm:p-12 text-center';
+  const fieldCls = 'w-full min-h-[44px] px-3 text-sm bg-white border border-slate-400 text-slate-900 focus:outline-none focus:border-royal-600 focus:ring-2 focus:ring-royal-500/30 placeholder-slate-500';
+  const iconBtn = 'inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-slate-600 transition-colors';
+  const stencilLabel = 'stencil text-slate-600 block';
+
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800">
-      
+    <div className="min-h-screen bg-concrete text-slate-800">
+
       {/* Hidden Global File Inputs for Uploading */}
       <input
         type="file"
@@ -287,26 +295,23 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
       />
 
       {/* Top Admin Header */}
-      <header className="bg-navy-900 text-white border-b border-navy-700/80 sticky top-0 z-30 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-          
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onClose}
-              className="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-bold border border-navy-700"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Storefront</span>
-            </button>
-            <div className="border-l border-navy-700 pl-3">
-              <h1 className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
+      <header className="bg-navy-900 text-white sticky top-0 z-30 shadow-lg">
+        <div className="hazard-thin" aria-hidden="true" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-12 h-12 bg-royal-600 text-white flex items-center justify-center shrink-0 border border-royal-400/60" aria-hidden="true">
+              <Wrench className="w-6 h-6 stroke-[2.2]" />
+            </div>
+            <div className="leading-none min-w-0">
+              <h1 className="text-xl sm:text-2xl flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>Lutwama Metal Works</span>
-                <span className="text-[10px] uppercase font-mono bg-royal-600 px-2 py-0.5 rounded text-white font-bold">
+                <span className="stencil bg-royal-600 px-2 py-1 text-white font-bold tracking-wider leading-none">
                   Workshop Admin
                 </span>
               </h1>
-              <p className="text-[11px] text-slate-400 font-mono flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+              <p className="stencil text-slate-300 normal-case tracking-wider mt-2 flex items-center gap-2">
+                <span className="w-2 h-2 bg-green-400 animate-pulse" aria-hidden="true"></span>
                 <span>SQLite DB & Media Server Active</span>
               </p>
             </div>
@@ -314,27 +319,35 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
           <div className="flex flex-wrap items-center gap-2">
             {user && (
-              <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 border border-navy-700 text-xs text-slate-300">
-                <UserCheck className="w-3.5 h-3.5 text-royal-400" />
+              <div className="hidden xl:flex items-center gap-2 min-h-[44px] px-3 border border-navy-500 bg-navy-800 text-sm text-slate-200">
+                <UserCheck className="w-4 h-4 text-royal-400" aria-hidden="true" />
                 <span>Manager: <strong className="text-white">{user.name || user.username}</strong></span>
               </div>
             )}
 
             <button
+              onClick={onClose}
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 border border-navy-500 bg-navy-800 hover:border-royal-500 text-slate-200 hover:text-white font-display font-bold uppercase tracking-wider text-sm transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to Storefront</span>
+            </button>
+
+            <button
               onClick={fetchData}
               disabled={loading}
-              className="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold border border-navy-700"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 border border-navy-500 bg-navy-800 hover:border-royal-500 text-slate-200 hover:text-white font-display font-bold uppercase tracking-wider text-sm transition-colors disabled:opacity-70"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               <span>Refresh</span>
             </button>
 
             <button
               onClick={onLogout}
-              className="p-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-semibold border border-red-500/30"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 border border-red-400/60 bg-red-500/10 hover:bg-red-600 text-red-200 hover:text-white font-display font-bold uppercase tracking-wider text-sm transition-colors"
               title="Sign out of Workshop Admin"
             >
-              <LogOut className="w-3.5 h-3.5 text-red-400" />
+              <LogOut className="w-4 h-4" aria-hidden="true" />
               <span>Log Out</span>
             </button>
 
@@ -342,9 +355,9 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
               href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 min-h-[44px] px-3.5 bg-green-700 hover:bg-green-600 text-white font-display font-bold uppercase tracking-wider text-sm transition-colors"
             >
-              <MessageSquare className="w-3.5 h-3.5 fill-current" />
+              <MessageSquare className="w-4 h-4 fill-current" aria-hidden="true" />
               <span>WhatsApp</span>
             </a>
           </div>
@@ -354,67 +367,68 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
       {/* Global Toast Notice */}
       {uploadNotice && (
-        <div className="fixed top-20 right-6 z-50 bg-green-600 text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-bold animate-fadeIn">
-          <CheckCircle className="w-4 h-4" />
+        <div role="status" className="fixed top-24 right-4 left-4 sm:left-auto sm:right-6 z-50 bg-green-700 text-white border-l-4 border-green-300 px-4 py-3 shadow-xl flex items-center gap-2.5 text-sm font-bold animate-fadeIn">
+          <CheckCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
           <span>{uploadNotice}</span>
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        
-        {/* KPI Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-xs text-slate-500 font-mono uppercase block">Total Orders</span>
-              <div className="text-2xl font-black text-navy-800 mt-1">{stats.totalOrders}</div>
-              <span className="text-[11px] text-royal-600 font-semibold">{stats.activeOrders} active in fabrication</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+        {/* KPI Summary Plates */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+
+          <div className={`${plate} border-l-4 border-l-royal-600 p-4 sm:p-5 flex items-start justify-between gap-2`}>
+            <div className="min-w-0">
+              <span className={stencilLabel}>Total Orders</span>
+              <div className="font-display font-extrabold text-4xl sm:text-5xl leading-none text-navy-900 mt-2">{stats.totalOrders}</div>
+              <span className="block text-xs sm:text-sm text-royal-700 font-semibold mt-2">{stats.activeOrders} active in fabrication</span>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-royal-600 flex items-center justify-center">
-              <ShoppingBag className="w-6 h-6" />
+            <div className="hidden sm:flex w-11 h-11 bg-navy-900 text-royal-500 items-center justify-center shrink-0" aria-hidden="true">
+              <ShoppingBag className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-xs text-slate-500 font-mono uppercase block">Recorded Revenue</span>
-              <div className="text-xl sm:text-2xl font-black text-navy-800 mt-1 font-mono">
+          <div className={`${plate} border-l-4 border-l-royal-600 p-4 sm:p-5 flex items-start justify-between gap-2`}>
+            <div className="min-w-0">
+              <span className={stencilLabel}>Recorded Revenue</span>
+              <div className="font-display font-extrabold text-[1.65rem] sm:text-4xl leading-none text-navy-900 mt-2 break-words">
                 {formatUGX(stats.totalRevenue)}
               </div>
-              <span className="text-[11px] text-green-600 font-semibold">From stored customer orders</span>
+              <span className="block text-xs sm:text-sm text-green-800 font-semibold mt-2">From stored customer orders</span>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center">
-              <TrendingUp className="w-6 h-6" />
-            </div>
-          </div>
-
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-xs text-slate-500 font-mono uppercase block">Custom Quotes</span>
-              <div className="text-2xl font-black text-navy-800 mt-1">{quotes.length}</div>
-              <span className="text-[11px] text-amber-600 font-semibold">{stats.pendingQuotes} pending review</span>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Calculator className="w-6 h-6" />
+            <div className="hidden sm:flex w-11 h-11 bg-navy-900 text-royal-500 items-center justify-center shrink-0" aria-hidden="true">
+              <TrendingUp className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <span className="text-xs text-slate-500 font-mono uppercase block">Media & Catalog</span>
-              <div className="text-2xl font-black text-navy-800 mt-1">{products.length}</div>
-              <span className="text-[11px] text-blue-600 font-semibold">{mediaList.length} uploaded files</span>
+          <div className={`${plate} border-l-4 border-l-royal-600 p-4 sm:p-5 flex items-start justify-between gap-2`}>
+            <div className="min-w-0">
+              <span className={stencilLabel}>Custom Quotes</span>
+              <div className="font-display font-extrabold text-4xl sm:text-5xl leading-none text-navy-900 mt-2">{quotes.length}</div>
+              <span className="block text-xs sm:text-sm text-amber-800 font-semibold mt-2">{stats.pendingQuotes} pending review</span>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-              <Film className="w-6 h-6" />
+            <div className="hidden sm:flex w-11 h-11 bg-navy-900 text-royal-500 items-center justify-center shrink-0" aria-hidden="true">
+              <Calculator className="w-5 h-5" />
+            </div>
+          </div>
+
+          <div className={`${plate} border-l-4 border-l-royal-600 p-4 sm:p-5 flex items-start justify-between gap-2`}>
+            <div className="min-w-0">
+              <span className={stencilLabel}>Media & Catalog</span>
+              <div className="font-display font-extrabold text-4xl sm:text-5xl leading-none text-navy-900 mt-2">{products.length}</div>
+              <span className="block text-xs sm:text-sm text-slate-700 font-semibold mt-2">{mediaList.length} uploaded files</span>
+            </div>
+            <div className="hidden sm:flex w-11 h-11 bg-navy-900 text-royal-500 items-center justify-center shrink-0" aria-hidden="true">
+              <Film className="w-5 h-5" />
             </div>
           </div>
 
         </div>
 
-        {/* Tab Selector */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+        {/* Tab Selector: steel bar, scrolls sideways on a phone */}
+        <div className="-mx-4 sm:mx-0 bg-navy-900 overflow-x-auto" role="tablist" aria-label="Admin sections">
+          <div className="flex min-w-max">
           {[
             { id: 'orders', label: 'Customer Orders', count: orders.length, icon: ShoppingBag },
             { id: 'quotes', label: 'Custom Quotes', count: quotes.length, icon: Calculator },
@@ -428,18 +442,20 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
             return (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={isSelected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
+                className={`px-4 sm:px-5 min-h-[52px] font-display font-bold uppercase tracking-wider text-sm sm:text-base flex items-center gap-2.5 whitespace-nowrap transition-colors border-b-4 ${
                   isSelected
-                    ? 'bg-navy-800 text-white shadow-sm'
-                    : 'bg-white text-slate-600 hover:bg-slate-200/80 border border-slate-200'
+                    ? 'bg-navy-700 text-white border-royal-500'
+                    : 'text-slate-300 hover:text-white hover:bg-navy-800 border-transparent'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className={`w-4 h-4 ${isSelected ? 'text-royal-400' : ''}`} aria-hidden="true" />
                 <span>{tab.label}</span>
                 {tab.count !== undefined && (
-                  <span className={`text-[11px] px-2 py-0.2 rounded-full font-mono ${
-                    isSelected ? 'bg-royal-600 text-white' : 'bg-slate-100 text-slate-700'
+                  <span className={`font-mono text-xs px-1.5 py-0.5 ${
+                    isSelected ? 'bg-royal-600 text-white' : 'bg-navy-600 text-slate-100'
                   }`}>
                     {tab.count}
                   </span>
@@ -447,35 +463,38 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
               </button>
             );
           })}
+          </div>
         </div>
 
         {/* TAB 1: ORDERS */}
         {activeTab === 'orders' && (
           <div className="space-y-4">
-            
+
             {/* Filter bar */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="relative w-full sm:w-80">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className={`${plate} p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+              <div className="relative w-full lg:w-96 shrink-0">
+                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   type="text"
+                  aria-label="Search orders"
                   placeholder="Search order ID, customer name, phone..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-royal-500/20"
+                  className={`${fieldCls} pl-9`}
                 />
               </div>
 
-              <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
-                <span className="text-xs font-bold text-slate-500 whitespace-nowrap">Filter Status:</span>
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+                <span className="stencil text-slate-600 whitespace-nowrap pr-1">Filter Status:</span>
                 {['All', 'Pending', 'In Fabrication', 'Ready for Pickup / Delivery', 'Completed', 'Cancelled'].map((st) => (
                   <button
                     key={st}
                     onClick={() => setOrderFilter(st)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${
+                    aria-pressed={orderFilter === st}
+                    className={`px-3.5 min-h-[44px] text-sm font-display font-bold uppercase tracking-wide whitespace-nowrap transition-colors border ${
                       orderFilter === st
-                        ? 'bg-royal-600 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-navy-900 text-white border-navy-900'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-navy-900 hover:text-navy-900'
                     }`}
                   >
                     {st}
@@ -486,36 +505,36 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
             {/* Orders List */}
             {filteredOrders.length === 0 ? (
-              <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-                <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-                <h4 className="font-bold text-slate-700">No orders found in database</h4>
-                <p className="text-xs text-slate-500 mt-1">Orders placed on the storefront will appear here instantly.</p>
+              <div className={emptyPlate}>
+                <ShoppingBag className="w-12 h-12 text-slate-400 mx-auto mb-3" aria-hidden="true" />
+                <h4 className="text-xl text-navy-900">No orders found in database</h4>
+                <p className="text-sm text-slate-600 mt-1">Orders placed on the storefront will appear here instantly.</p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {filteredOrders.map((order) => (
-                  <div
+                  <article
                     key={order.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 hover:border-slate-300 transition-colors"
+                    className={`${plate} border-l-4 border-l-royal-600`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 border-b border-slate-200 px-4 sm:px-5 py-3">
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-black text-navy-800 text-sm">
+                        <div className="flex flex-wrap items-baseline gap-x-3">
+                          <span className="font-display font-extrabold text-2xl tracking-wide text-navy-900">
                             {order.id}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-xs text-slate-600 font-mono">
                             {new Date(order.created_at).toLocaleString()}
                           </span>
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-slate-600 mt-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-700 mt-1">
                           <strong className="text-slate-900 font-bold">{order.customer_name}</strong>
-                          <span>•</span>
+                          <span aria-hidden="true">•</span>
                           <a
                             href={`tel:${order.customer_phone}`}
-                            className="text-royal-600 hover:underline flex items-center gap-1 font-semibold"
+                            className="text-royal-700 hover:underline inline-flex items-center gap-1 font-semibold min-h-[28px]"
                           >
-                            <Phone className="w-3 h-3" />
+                            <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{order.customer_phone}</span>
                           </a>
                         </div>
@@ -523,16 +542,17 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
                       {/* Status Selector */}
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-500">Status:</span>
+                        <span className="stencil text-slate-600">Status:</span>
                         <select
                           value={order.status}
+                          aria-label={`Status of order ${order.id}`}
                           onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value)}
-                          className={`text-xs font-bold py-1.5 px-3 rounded-xl border focus:outline-none ${
-                            order.status === 'Completed' ? 'bg-green-50 text-green-700 border-green-200' :
-                            order.status === 'In Fabrication' ? 'bg-blue-50 text-royal-700 border-blue-200' :
-                            order.status === 'Ready for Pickup / Delivery' ? 'bg-amber-50 text-amber-800 border-amber-200' :
-                            order.status === 'Cancelled' ? 'bg-red-50 text-red-700 border-red-200' :
-                            'bg-slate-100 text-slate-800 border-slate-300'
+                          className={`text-sm font-bold min-h-[44px] px-3 border-2 focus:outline-none ${
+                            order.status === 'Completed' ? 'bg-green-100 text-green-900 border-green-700' :
+                            order.status === 'In Fabrication' ? 'bg-blue-100 text-royal-800 border-royal-600' :
+                            order.status === 'Ready for Pickup / Delivery' ? 'bg-amber-100 text-amber-900 border-amber-600' :
+                            order.status === 'Cancelled' ? 'bg-red-100 text-red-900 border-red-700' :
+                            'bg-slate-200 text-slate-900 border-slate-500'
                           }`}
                         >
                           <option value="Pending">Pending</option>
@@ -544,68 +564,69 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
                         <button
                           onClick={() => handleDeleteOrder(order.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg transition-colors"
+                          className={`${iconBtn} hover:text-red-700 hover:bg-red-50`}
                           title="Delete order"
+                          aria-label={`Delete order ${order.id}`}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-5 h-5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
 
                     {/* Order Details & Items */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                      
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 sm:p-5 text-sm">
+
                       {/* Items */}
-                      <div className="md:col-span-2 space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                        <span className="text-[10px] uppercase font-mono text-slate-500 font-bold block">
+                      <div className="md:col-span-2 space-y-1.5 bg-slate-50 p-4 border border-slate-200">
+                        <span className={`${stencilLabel} mb-2`}>
                           Ordered Fabrication Items:
                         </span>
                         {order.items && order.items.length > 0 ? (
                           order.items.map((it, idx) => (
-                            <div key={idx} className="flex justify-between items-center text-slate-800 py-0.5">
+                            <div key={idx} className="flex justify-between items-start gap-3 text-slate-800 py-1 border-b border-dashed border-slate-300 last:border-0">
                               <span>
-                                {it.name} <strong className="text-royal-600">x{it.quantity}</strong>
+                                {it.name} <strong className="text-royal-700">x{it.quantity}</strong>
                               </span>
-                              <span className="font-mono font-semibold">{formatUGX((it.price || 0) * it.quantity)}</span>
+                              <span className="font-mono font-semibold whitespace-nowrap">{formatUGX((it.price || 0) * it.quantity)}</span>
                             </div>
                           ))
                         ) : (
-                          <span className="text-slate-400 italic">No item list details</span>
+                          <span className="text-slate-600 italic">No item list details</span>
                         )}
                         {order.notes && (
-                          <div className="pt-2 border-t border-slate-200 text-slate-600 italic">
+                          <div className="pt-2 border-t border-slate-300 text-slate-700 italic">
                             <strong>Client Notes:</strong> {order.notes}
                           </div>
                         )}
                       </div>
 
                       {/* Payment & Fulfillment Summary */}
-                      <div className="space-y-1.5 bg-blue-50/50 p-3 rounded-xl border border-blue-100">
-                        <span className="text-[10px] uppercase font-mono text-royal-700 font-bold block">
+                      <div className="space-y-2 bg-navy-900 text-slate-100 p-4 border-t-4 border-royal-600">
+                        <span className="stencil text-royal-400 block mb-1">
                           Fulfillment & Payment:
                         </span>
-                        <div className="flex justify-between">
-                          <span className="text-slate-500">Method:</span>
-                          <span className="font-bold text-navy-800 capitalize">{order.fulfillment_type}</span>
+                        <div className="flex justify-between gap-3">
+                          <span className="text-slate-300">Method:</span>
+                          <span className="font-bold text-white capitalize">{order.fulfillment_type}</span>
                         </div>
                         {order.delivery_address && (
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">Site Address:</span>
-                            <span className="font-semibold text-slate-800 text-right">{order.delivery_address}</span>
+                          <div className="flex justify-between gap-3">
+                            <span className="text-slate-300">Site Address:</span>
+                            <span className="font-semibold text-white text-right">{order.delivery_address}</span>
                           </div>
                         )}
-                        <div className="flex justify-between">
-                          <span className="text-slate-500">Payment:</span>
-                          <span className="font-semibold text-slate-800">{order.payment_method}</span>
+                        <div className="flex justify-between gap-3">
+                          <span className="text-slate-300">Payment:</span>
+                          <span className="font-semibold text-white text-right">{order.payment_method}</span>
                         </div>
-                        <div className="flex justify-between pt-1 border-t border-blue-200 text-sm">
-                          <span className="font-bold text-slate-900">Total UGX:</span>
-                          <span className="font-black text-royal-600 font-mono">{formatUGX(order.total_amount)}</span>
+                        <div className="flex justify-between items-baseline gap-3 pt-2 border-t border-navy-500">
+                          <span className="font-bold text-white">Total UGX:</span>
+                          <span className="font-display font-extrabold text-2xl text-royal-400">{formatUGX(order.total_amount)}</span>
                         </div>
                       </div>
 
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
@@ -617,24 +638,31 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         {activeTab === 'quotes' && (
           <div className="space-y-4">
             {quotes.length === 0 ? (
-              <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-                <Calculator className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-                <h4 className="font-bold text-slate-700">No custom quote requests yet</h4>
-                <p className="text-xs text-slate-500 mt-1">Quotes submitted by customers in the Quote Builder will appear here.</p>
+              <div className={emptyPlate}>
+                <Calculator className="w-12 h-12 text-slate-400 mx-auto mb-3" aria-hidden="true" />
+                <h4 className="text-xl text-navy-900">No custom quote requests yet</h4>
+                <p className="text-sm text-slate-600 mt-1">Quotes submitted by customers in the Quote Builder will appear here.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {quotes.map((q) => (
-                  <div key={q.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <div>
-                        <span className="text-xs font-mono font-bold text-royal-600">{q.id}</span>
-                        <h4 className="font-bold text-slate-900 text-sm mt-0.5">{q.project_type}</h4>
+                  <article key={q.id} className={`${plate} border-t-4 border-t-royal-600 flex flex-col`}>
+                    <div className="flex items-start justify-between gap-3 bg-slate-50 border-b border-slate-200 px-4 sm:px-5 py-3">
+                      <div className="min-w-0">
+                        <span className="stencil text-royal-700">{q.id}</span>
+                        <h4 className="font-display font-extrabold uppercase text-xl text-navy-900 leading-tight mt-0.5">{q.project_type}</h4>
                       </div>
                       <select
                         value={q.status}
+                        aria-label={`Status of quote ${q.id}`}
                         onChange={(e) => handleUpdateQuoteStatus(q.id, e.target.value)}
-                        className="text-xs font-bold py-1 px-2.5 rounded-lg border border-slate-300 bg-slate-50"
+                        className={`text-sm font-bold min-h-[44px] px-2.5 border-2 shrink-0 focus:outline-none ${
+                          q.status === 'Quoted' ? 'bg-green-100 text-green-900 border-green-700' :
+                          q.status === 'Contacted' ? 'bg-blue-100 text-royal-800 border-royal-600' :
+                          q.status === 'Site Visit Scheduled' ? 'bg-amber-100 text-amber-900 border-amber-600' :
+                          q.status === 'Declined' ? 'bg-red-100 text-red-900 border-red-700' :
+                          'bg-slate-200 text-slate-900 border-slate-500'
+                        }`}
                       >
                         <option value="New">New</option>
                         <option value="Contacted">Contacted</option>
@@ -644,28 +672,28 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                       </select>
                     </div>
 
-                    <div className="space-y-1.5 text-xs text-slate-600">
-                      <div><strong>Client:</strong> {q.customer_name || 'N/A'} ({q.customer_phone})</div>
-                      <div><strong>Material:</strong> {q.metal_type}</div>
-                      <div><strong>Dimensions:</strong> {q.dimensions || 'To be measured on site'}</div>
-                      <div><strong>Coating:</strong> {q.finish}</div>
-                      <div><strong>Location:</strong> {q.location}</div>
-                      {q.notes && <div className="italic bg-slate-50 p-2 rounded border border-slate-200">"{q.notes}"</div>}
+                    <div className="space-y-2 text-sm text-slate-700 p-4 sm:p-5 flex-1">
+                      <div><strong className="text-slate-900">Client:</strong> {q.customer_name || 'N/A'} ({q.customer_phone})</div>
+                      <div><strong className="text-slate-900">Material:</strong> {q.metal_type}</div>
+                      <div><strong className="text-slate-900">Dimensions:</strong> {q.dimensions || 'To be measured on site'}</div>
+                      <div><strong className="text-slate-900">Coating:</strong> {q.finish}</div>
+                      <div><strong className="text-slate-900">Location:</strong> {q.location}</div>
+                      {q.notes && <div className="italic bg-slate-50 p-3 border-l-4 border-slate-300">"{q.notes}"</div>}
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-xs text-slate-500 font-mono">Estimate: <strong className="text-navy-800">{q.estimated_price}</strong></span>
+                    <div className="px-4 sm:px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm text-slate-600 font-mono">Estimate: <strong className="text-navy-900">{q.estimated_price}</strong></span>
                       <a
                         href={`https://wa.me/${q.customer_phone?.replace(/[^0-9]/g, '')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-bold text-green-600 hover:text-green-700 flex items-center gap-1"
+                        className="text-sm font-bold text-green-800 hover:text-green-700 inline-flex items-center gap-1.5 min-h-[44px]"
                       >
-                        <MessageSquare className="w-3.5 h-3.5 fill-current" />
+                        <MessageSquare className="w-4 h-4 fill-current" aria-hidden="true" />
                         <span>Reply on WhatsApp</span>
                       </a>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
@@ -674,13 +702,13 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
         {/* TAB 3: PRODUCTS, PRICING & DIRECT MEDIA UPLOAD */}
         {activeTab === 'products' && (
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div className={`${plate} overflow-hidden`}>
+            <div className="p-4 sm:p-5 bg-navy-900 text-white border-b-4 border-royal-600 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-bold text-navy-800 text-sm">Product Catalog & Live Media Management</h3>
-                <p className="text-xs text-slate-500">Edit prices in UGX or upload new photos & videos directly to each product in SQLite.</p>
+                <h3 className="text-xl sm:text-2xl uppercase font-extrabold">Product Catalog & Live Media Management</h3>
+                <p className="text-sm text-slate-300 mt-1">Edit prices in UGX or upload new photos & videos directly to each product in SQLite.</p>
               </div>
-              <span className="text-xs font-mono font-bold bg-blue-100 text-royal-700 px-2.5 py-1 rounded-lg">
+              <span className="stencil bg-royal-600 text-white px-3 py-1.5">
                 {products.length} Products
               </span>
             </div>
@@ -692,11 +720,11 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                 );
 
                 return (
-                  <div key={p.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors">
-                    
+                  <div key={p.id} className="p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
+
                     {/* Media Thumbnail & Details */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 rounded-xl bg-navy-800 overflow-hidden shrink-0 flex items-center justify-center text-white relative">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="w-20 h-20 bg-navy-800 border border-navy-500 overflow-hidden shrink-0 flex items-center justify-center text-white relative">
                         {isVideo ? (
                           <video src={p.image} className="w-full h-full object-cover" autoPlay loop muted playsInline />
                         ) : (
@@ -708,21 +736,21 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                           />
                         )}
                         {isVideo && (
-                          <span className="absolute bottom-1 right-1 bg-navy-900/90 text-[8px] font-mono px-1 rounded text-blue-300">
+                          <span className="absolute bottom-1 right-1 bg-navy-900/90 text-[9px] font-mono px-1 text-royal-300">
                             VIDEO
                           </span>
                         )}
                       </div>
-                      <div>
-                        <h4 className="font-bold text-slate-900 text-sm">{p.name}</h4>
-                        <p className="text-xs text-slate-500">{p.category} • <span className="font-mono">{p.materialGauge || '14-Gauge'}</span></p>
-                        <p className="text-[10px] text-slate-400 font-mono mt-0.5 truncate max-w-md">File: {p.image}</p>
+                      <div className="min-w-0">
+                        <h4 className="font-display font-extrabold uppercase text-lg sm:text-xl text-navy-900 leading-tight">{p.name}</h4>
+                        <p className="text-sm text-slate-600 mt-0.5">{p.category} • <span className="font-mono">{p.materialGauge || '14-Gauge'}</span></p>
+                        <p className="text-xs text-slate-500 font-mono mt-1 truncate max-w-md">File: {p.image}</p>
                       </div>
                     </div>
 
                     {/* Actions: Edit Price & Upload Photo/Video */}
-                    <div className="flex flex-wrap items-center gap-2 self-end md:self-auto">
-                      
+                    <div className="flex flex-wrap items-center gap-3 xl:justify-end">
+
                       {/* Upload Photo/Video Button */}
                       <button
                         onClick={() => {
@@ -730,10 +758,10 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                           productFileRef.current?.click();
                         }}
                         disabled={uploading}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-royal-700 text-xs font-bold border border-blue-200 transition-colors"
+                        className="inline-flex items-center gap-2 min-h-[44px] px-4 border-2 border-royal-600 text-royal-700 bg-white hover:bg-royal-600 hover:text-white font-display font-bold uppercase tracking-wider text-sm transition-colors disabled:opacity-60"
                         title="Upload a new photo or video for this product"
                       >
-                        <Upload className="w-3.5 h-3.5" />
+                        <Upload className="w-4 h-4" aria-hidden="true" />
                         <span>Upload Photo/Video</span>
                       </button>
 
@@ -742,38 +770,42 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                         <div className="flex items-center gap-2">
                           <input
                             type="text"
+                            aria-label={`New price for ${p.name}`}
                             value={editPrice}
                             onChange={(e) => setEditPrice(e.target.value)}
                             placeholder="UGX Price"
-                            className="w-32 p-1.5 text-xs border border-royal-500 rounded-lg font-mono focus:outline-none"
+                            className="w-36 min-h-[44px] px-3 text-sm bg-white border-2 border-royal-600 font-mono focus:outline-none focus:ring-2 focus:ring-royal-500/30"
                           />
                           <button
                             onClick={() => handleSaveProductPrice(p.id)}
-                            className="p-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white"
+                            className={`${iconBtn} bg-green-700 hover:bg-green-600 text-white`}
                             title="Save price"
+                            aria-label="Save price"
                           >
-                            <Save className="w-4 h-4" />
+                            <Save className="w-5 h-5" aria-hidden="true" />
                           </button>
                           <button
                             onClick={() => setEditingProductId(null)}
-                            className="p-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700"
+                            className={`${iconBtn} bg-slate-200 hover:bg-slate-300 text-slate-800`}
                             title="Cancel"
+                            aria-label="Cancel"
                           >
-                            <X className="w-4 h-4" />
+                            <X className="w-5 h-5" aria-hidden="true" />
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-2">
-                          <span className="font-black text-navy-800 font-mono text-sm">{p.priceFormatted}</span>
+                        <div className="flex items-center gap-1">
+                          <span className="font-display font-extrabold text-2xl text-navy-900">{p.priceFormatted}</span>
                           <button
                             onClick={() => {
                               setEditingProductId(p.id);
                               setEditPrice(p.price.toString());
                             }}
-                            className="p-1.5 text-slate-400 hover:text-royal-600 rounded-lg hover:bg-slate-100 transition-colors"
+                            className={`${iconBtn} hover:text-royal-700 hover:bg-slate-100`}
                             title="Edit price"
+                            aria-label={`Edit price of ${p.name}`}
                           >
-                            <Edit3 className="w-4 h-4" />
+                            <Edit3 className="w-5 h-5" aria-hidden="true" />
                           </button>
                         </div>
                       )}
@@ -790,15 +822,15 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         {/* TAB 4: MEDIA & VIDEO UPLOADS LIBRARY */}
         {activeTab === 'media' && (
           <div className="space-y-6">
-            
-            {/* Upload Zone Card */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm text-center">
+
+            {/* Upload Zone Plate */}
+            <div className="bg-white border-2 border-dashed border-slate-400 p-6 sm:p-8 text-center">
               <div className="max-w-md mx-auto space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-blue-50 text-royal-600 flex items-center justify-center mx-auto border border-blue-100">
+                <div className="w-14 h-14 bg-navy-900 text-royal-500 flex items-center justify-center mx-auto" aria-hidden="true">
                   <Upload className="w-7 h-7 stroke-[2]" />
                 </div>
-                <h3 className="text-base font-bold text-navy-800">Upload New Photos or Fabrication Videos</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-2xl uppercase font-extrabold text-navy-900">Upload New Photos or Fabrication Videos</h3>
+                <p className="text-sm text-slate-600">
                   Supports JPG, PNG, WEBP, and MP4/WEBM videos up to 100MB. Uploaded files are saved to the server and can be linked to any product or project.
                 </p>
 
@@ -806,16 +838,16 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploading}
-                    className="inline-flex items-center gap-2 bg-royal-600 hover:bg-royal-700 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
+                    className="btn-forge disabled:opacity-60"
                   >
                     {uploading ? (
                       <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
                         <span>Uploading File...</span>
                       </>
                     ) : (
                       <>
-                        <Plus className="w-4 h-4" />
+                        <Plus className="w-4 h-4" aria-hidden="true" />
                         <span>Select File from Device</span>
                       </>
                     )}
@@ -826,26 +858,26 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
             {/* Uploaded Media Gallery */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-navy-800 text-base">Media Library ({mediaList.length} files)</h3>
-                <span className="text-xs text-slate-500 font-mono">Location: /public/uploads/</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b-2 border-navy-900">
+                <h3 className="text-2xl uppercase font-extrabold text-navy-900">Media Library ({mediaList.length} files)</h3>
+                <span className="stencil text-slate-600 normal-case tracking-wider">Location: /public/uploads/</span>
               </div>
 
               {mediaList.length === 0 ? (
-                <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-                  <ImageIcon className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-                  <h4 className="font-bold text-slate-700">No media uploaded yet</h4>
-                  <p className="text-xs text-slate-500 mt-1">Use the upload box above to upload your workshop photos or videos.</p>
+                <div className={emptyPlate}>
+                  <ImageIcon className="w-12 h-12 text-slate-400 mx-auto mb-3" aria-hidden="true" />
+                  <h4 className="text-xl text-navy-900">No media uploaded yet</h4>
+                  <p className="text-sm text-slate-600 mt-1">Use the upload box above to upload your workshop photos or videos.</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {mediaList.map((item) => (
                     <div
                       key={item.filename}
-                      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
+                      className={`${plate} overflow-hidden flex flex-col justify-between`}
                     >
                       {/* Media Preview Box */}
-                      <div className="h-48 bg-slate-900 relative flex items-center justify-center overflow-hidden">
+                      <div className="h-48 bg-navy-900 relative flex items-center justify-center overflow-hidden">
                         {item.type === 'video' ? (
                           <video
                             src={item.url}
@@ -860,35 +892,35 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                           />
                         )}
 
-                        <span className="absolute top-2 left-2 bg-navy-900/90 text-white text-[10px] font-mono px-2 py-0.5 rounded border border-navy-700 uppercase">
+                        <span className="absolute top-2 left-2 bg-navy-900 text-white stencil px-2 py-1 border border-navy-500">
                           {item.type}
                         </span>
 
-                        <span className="absolute top-2 right-2 bg-navy-900/90 text-white text-[10px] font-mono px-2 py-0.5 rounded border border-navy-700">
+                        <span className="absolute top-2 right-2 bg-royal-600 text-white font-mono text-[11px] px-2 py-1">
                           {(item.size / (1024 * 1024)).toFixed(1)} MB
                         </span>
                       </div>
 
                       {/* Content & Actions */}
-                      <div className="p-4 space-y-3 text-xs">
+                      <div className="p-4 space-y-3 text-sm">
                         <div>
-                          <p className="font-mono text-xs font-bold text-slate-800 truncate" title={item.filename}>
+                          <p className="font-mono text-sm font-bold text-slate-900 truncate" title={item.filename}>
                             {item.filename}
                           </p>
-                          <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                          <p className="text-xs text-slate-600 font-mono mt-0.5">
                             {new Date(item.createdAt).toLocaleString()}
                           </p>
                         </div>
 
                         {/* Assign to Product Select */}
-                        <div className="pt-2 border-t border-slate-100">
-                          <label className="block text-[10px] font-mono uppercase text-slate-500 mb-1 font-bold">
+                        <div className="pt-3 border-t border-slate-200">
+                          <label className={`${stencilLabel} mb-1.5`}>
                             Assign as Product Media:
                           </label>
                           <select
                             onChange={(e) => handleAssignMediaToProduct(item.url, e.target.value)}
                             defaultValue=""
-                            className="w-full p-2 bg-slate-50 border border-slate-300 rounded-lg text-xs"
+                            className={fieldCls}
                           >
                             <option value="" disabled>Select product to assign...</option>
                             {products.map(p => (
@@ -898,19 +930,19 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                         </div>
 
                         {/* Bottom Buttons: Copy URL & Delete */}
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-200">
                           <button
                             onClick={() => handleCopyUrl(item.url)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-royal-600 hover:text-royal-700"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] pr-3 text-sm font-bold text-royal-700 hover:text-royal-800"
                           >
                             {copiedUrl === item.url ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-green-600" />
-                                <span className="text-green-600">Copied!</span>
+                                <Check className="w-4 h-4 text-green-700" aria-hidden="true" />
+                                <span className="text-green-800">Copied!</span>
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3.5 h-3.5" />
+                                <Copy className="w-4 h-4" aria-hidden="true" />
                                 <span>Copy URL</span>
                               </>
                             )}
@@ -918,9 +950,9 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
                           <button
                             onClick={() => handleDeleteMedia(item.filename)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-red-600 hover:text-red-700"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] pl-3 text-sm font-bold text-red-700 hover:text-red-800"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                             <span>Delete</span>
                           </button>
                         </div>
@@ -941,33 +973,35 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         {activeTab === 'messages' && (
           <div className="space-y-4">
             {messages.length === 0 ? (
-              <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-                <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-                <h4 className="font-bold text-slate-700">No contact messages yet</h4>
-                <p className="text-xs text-slate-500 mt-1">Customer inquiries submitted through the contact section will appear here.</p>
+              <div className={emptyPlate}>
+                <MessageSquare className="w-12 h-12 text-slate-400 mx-auto mb-3" aria-hidden="true" />
+                <h4 className="text-xl text-navy-900">No contact messages yet</h4>
+                <p className="text-sm text-slate-600 mt-1">Customer inquiries submitted through the contact section will appear here.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {messages.map((m) => (
-                  <div key={m.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <div>
-                        <h4 className="font-bold text-slate-900 text-sm">{m.name}</h4>
-                        <a href={`tel:${m.phone}`} className="text-xs text-royal-600 font-semibold hover:underline">
+                  <article key={m.id} className={`${plate} border-t-4 border-t-royal-600 flex flex-col`}>
+                    <div className="flex items-start justify-between gap-3 bg-slate-50 border-b border-slate-200 px-4 sm:px-5 py-3">
+                      <div className="min-w-0">
+                        <h4 className="font-display font-extrabold uppercase text-xl text-navy-900 leading-tight">{m.name}</h4>
+                        <a href={`tel:${m.phone}`} className="text-sm text-royal-700 font-semibold hover:underline inline-flex items-center min-h-[28px]">
                           {m.phone}
                         </a>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-xs font-mono text-slate-600 shrink-0">
                         {new Date(m.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
-                      Area: {m.service}
+                    <div className="p-4 sm:p-5 space-y-3">
+                      <div className="stencil text-slate-600">
+                        Area: {m.service}
+                      </div>
+                      <p className="text-sm text-slate-800 bg-slate-50 p-4 border-l-4 border-royal-600 leading-relaxed">
+                        {m.message}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                      {m.message}
-                    </p>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}

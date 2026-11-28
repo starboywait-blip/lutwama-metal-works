@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
 import { 
-  Calculator, 
-  MessageSquare, 
-  Send, 
-  ShieldCheck, 
-  Ruler, 
-  Wrench, 
-  Sparkles, 
-  CheckCircle, 
-  MapPin, 
-  HelpCircle, 
-  Layers 
+  Calculator,
+  MessageSquare,
+  Send,
+  Ruler,
+  Wrench,
+  CheckCircle,
+  MapPin
 } from 'lucide-react';
 import { getQuoteWhatsAppUrl, OFFICIAL_PHONE, OFFICIAL_PHONE_RAW } from '../utils/whatsapp';
 
@@ -38,6 +34,13 @@ const FINISHES = [
   "Hammered Antique Bronze / Midnight Black Texture",
   "Red Oxide Anti-Rust Primer Only (Ready for Client Topcoat)"
 ];
+
+// Shared presentation classes
+const fieldCls =
+  'w-full px-3 py-3 min-h-[48px] text-base bg-white border-2 border-slate-300 rounded-sm text-slate-900 placeholder:text-slate-500 hover:border-slate-400 focus:border-royal-600 [&:user-invalid]:border-red-700';
+const stepLabelCls =
+  'block font-display font-bold uppercase tracking-wide text-xl text-navy-900 mb-3';
+const smallLabelCls = 'block text-sm font-semibold text-slate-800 mb-1.5';
 
 export default function QuoteBuilder({ preselectedProduct }) {
   const [projectType, setProjectType] = useState(
@@ -108,33 +111,36 @@ export default function QuoteBuilder({ preselectedProduct }) {
   };
 
   return (
-    <section id="quote-builder" className="bg-slate-50 py-16 lg:py-24 border-b border-slate-200">
+    <section id="quote-builder" className="bg-concrete py-16 lg:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Title */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royal-100 text-royal-700 text-xs font-bold uppercase tracking-wider mb-3 border border-royal-200">
-            <Calculator className="w-4 h-4 text-royal-600" />
-            <span>Interactive Custom Quote Builder</span>
+        <div className="max-w-3xl mb-10 lg:mb-14">
+          <div className="inline-flex items-center gap-2.5 mb-4">
+            <span className="w-9 h-9 bg-navy-900 text-royal-500 flex items-center justify-center" aria-hidden="true">
+              <Calculator className="w-5 h-5" />
+            </span>
+            <span className="stencil text-royal-700 font-medium">Interactive Custom Quote Builder</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black text-navy-800 tracking-tight">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl text-navy-900">
             Calculate Your Metal Fabrication Estimate
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
+          <div className="hazard-thin w-24 mt-5" aria-hidden="true" />
+          <p className="mt-5 text-slate-700 text-base sm:text-lg leading-relaxed">
             Specify your dimensions, steel grade, and installation site in Kampala or Wakiso. All quotes are permanently recorded in our SQLite database and can be dispatched immediately to WhatsApp.
           </p>
         </div>
 
         {/* Builder Container */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          
+        <div className="bg-white border border-slate-300 shadow-plate grid grid-cols-1 lg:grid-cols-12">
+
           {/* Left Form (7 cols) */}
-          <div className="lg:col-span-7 p-6 sm:p-10 space-y-8">
-            
+          <div className="lg:col-span-7 p-5 sm:p-10 space-y-9">
+
             {/* Step 1: Project Type */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 font-mono">
-                Step 1: Select Project Type
+              <label className={stepLabelCls}>
+                <span className="text-royal-600">Step 1:</span> Select Project Type
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {PROJECT_TYPES.map((pt) => {
@@ -144,14 +150,20 @@ export default function QuoteBuilder({ preselectedProduct }) {
                       key={pt.id}
                       type="button"
                       onClick={() => setProjectType(pt.id)}
-                      className={`p-3 rounded-xl text-left border transition-all flex flex-col justify-between ${
+                      aria-pressed={isSelected}
+                      className={`relative p-3 min-h-[96px] text-left border-2 transition-colors flex flex-col justify-between gap-2 ${
                         isSelected
-                          ? 'border-royal-600 bg-blue-50/60 ring-2 ring-royal-500/20 text-navy-900 shadow-sm'
-                          : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+                          ? 'border-navy-900 bg-navy-900 text-white'
+                          : 'border-slate-300 bg-white hover:border-navy-900 text-slate-800'
                       }`}
                     >
-                      <span className="font-bold text-xs line-clamp-2">{pt.name}</span>
-                      <span className="text-[10px] text-royal-600 font-mono mt-2 font-semibold">
+                      {isSelected && (
+                        <CheckCircle className="w-4 h-4 text-royal-500 absolute top-2 right-2" aria-hidden="true" />
+                      )}
+                      <span className="font-display font-bold uppercase tracking-wide text-base leading-tight pr-5">
+                        {pt.name}
+                      </span>
+                      <span className={`text-[11px] font-mono font-medium ${isSelected ? 'text-royal-400' : 'text-royal-700'}`}>
                         {pt.baseEstimate}
                       </span>
                     </button>
@@ -162,8 +174,8 @@ export default function QuoteBuilder({ preselectedProduct }) {
 
             {/* Step 2: Metal Type */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-3 font-mono">
-                Step 2: Steel Specification & Metal Gauge
+              <label className={stepLabelCls}>
+                <span className="text-royal-600">Step 2:</span> Steel Specification & Metal Gauge
               </label>
               <div className="space-y-2">
                 {METAL_TYPES.map((mt) => {
@@ -172,10 +184,10 @@ export default function QuoteBuilder({ preselectedProduct }) {
                     <label
                       key={mt.id}
                       onClick={() => setMetalType(mt.id)}
-                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 p-3.5 min-h-[56px] border-2 border-l-8 cursor-pointer transition-colors ${
                         isSelected
-                          ? 'border-royal-600 bg-blue-50/50 text-navy-900'
-                          : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                          ? 'border-navy-900 border-l-royal-600 bg-slate-50 text-navy-900'
+                          : 'border-slate-300 border-l-slate-300 hover:border-navy-900 hover:border-l-navy-900 text-slate-800'
                       }`}
                     >
                       <input
@@ -183,11 +195,11 @@ export default function QuoteBuilder({ preselectedProduct }) {
                         name="metalType"
                         checked={isSelected}
                         onChange={() => setMetalType(mt.id)}
-                        className="mt-0.5 text-royal-600 focus:ring-royal-500"
+                        className="mt-1 w-5 h-5 shrink-0 accent-royal-600"
                       />
                       <div>
-                        <span className="text-xs font-bold block">{mt.name}</span>
-                        <span className="text-[11px] text-slate-500">{mt.desc}</span>
+                        <span className="text-base font-bold block leading-snug">{mt.name}</span>
+                        <span className="text-sm text-slate-600">{mt.desc}</span>
                       </div>
                     </label>
                   );
@@ -196,51 +208,51 @@ export default function QuoteBuilder({ preselectedProduct }) {
             </div>
 
             {/* Step 3: Dimensions & Finish */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 font-mono">
-                  Step 3: Approximate Dimensions
+                <label className={stepLabelCls.replace('mb-3', 'mb-2')}>
+                  <span className="text-royal-600">Step 3:</span> Approximate Dimensions
                 </label>
                 <div className="relative">
-                  <Ruler className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <Ruler className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
                     type="text"
                     value={dimensions}
                     onChange={(e) => setDimensions(e.target.value)}
                     placeholder="e.g. 4.0m width x 2.2m height"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-royal-500/20 focus:border-royal-600 text-slate-800"
+                    className={`${fieldCls} pl-9`}
                   />
                 </div>
-                <span className="text-[10px] text-slate-600 mt-1 block">Leave empty if you need on-site measurement</span>
+                <span className="text-sm text-slate-600 mt-1.5 block">Leave empty if you need on-site measurement</span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 font-mono">
+                <label className={stepLabelCls.replace('mb-3', 'mb-2')}>
                   Site Location / Town
                 </label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <MapPin className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                   <input
                     type="text"
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="e.g. Kibuye, Entebbe, Naalya, Mukono"
-                    className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-royal-500/20 focus:border-royal-600 text-slate-800"
+                    className={`${fieldCls} pl-9`}
                   />
                 </div>
-                <span className="text-[10px] text-slate-600 mt-1 block">For delivery & installation assessment</span>
+                <span className="text-sm text-slate-600 mt-1.5 block">For delivery & installation assessment</span>
               </div>
             </div>
 
             {/* Step 4: Finish Preference */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 font-mono">
-                Step 4: Protective Coating & Finish
+              <label className={stepLabelCls.replace('mb-3', 'mb-2')}>
+                <span className="text-royal-600">Step 4:</span> Protective Coating & Finish
               </label>
               <select
                 value={finish}
                 onChange={(e) => setFinish(e.target.value)}
-                className="w-full p-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-royal-500/20 focus:border-royal-600 text-slate-800"
+                className={fieldCls}
               >
                 {FINISHES.map((f, i) => (
                   <option key={i} value={f}>{f}</option>
@@ -249,63 +261,66 @@ export default function QuoteBuilder({ preselectedProduct }) {
             </div>
 
             {/* Step 5: Contact Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-200 pt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t-2 border-slate-200 pt-7">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Your Full Name</label>
+                <label className={smallLabelCls}>Your Full Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. David Mugisha"
-                  className="w-full p-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800"
+                  className={fieldCls}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Your Phone / WhatsApp</label>
+                <label className={smallLabelCls}>Your Phone / WhatsApp</label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="07XX XXX XXX"
-                  className="w-full p-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800"
+                  className={fieldCls}
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-slate-700 mb-1">Specific Design Instructions (Optional)</label>
+                <label className={smallLabelCls}>Specific Design Instructions (Optional)</label>
                 <textarea
-                  rows="2"
+                  rows="3"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Add any specific pattern details, automatic motor prep, or site delivery challenges..."
-                  className="w-full p-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800"
+                  className={fieldCls}
                 ></textarea>
               </div>
             </div>
 
             {/* Submission Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <button
                 type="button"
                 onClick={handleWhatsAppSubmit}
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3.5 px-6 rounded-xl transition-all shadow-md active:scale-95"
+                className="flex-1 inline-flex items-center justify-center gap-2.5 bg-green-700 hover:bg-green-800 text-white font-display font-bold uppercase tracking-wider text-lg min-h-[56px] py-3 px-6 transition-colors"
               >
-                <MessageSquare className="w-5 h-5 fill-current" />
+                <MessageSquare className="w-5 h-5 fill-current" aria-hidden="true" />
                 <span>Send Quote via WhatsApp (0705 311 635)</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDirectSubmit}
-                className="inline-flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm py-3.5 px-6 rounded-xl transition-colors"
+                className="inline-flex items-center justify-center gap-2.5 bg-navy-900 hover:bg-royal-600 text-white font-display font-bold uppercase tracking-wider text-lg min-h-[56px] py-3 px-6 transition-colors"
               >
-                <Send className="w-4 h-4 text-royal-500" />
+                <Send className="w-4 h-4 text-royal-500" aria-hidden="true" />
                 <span>Submit to Workshop Database</span>
               </button>
             </div>
 
             {isSubmitted && (
-              <div className="bg-green-50 border border-green-200 p-4 rounded-2xl flex items-center gap-3 text-green-800 text-xs sm:text-sm animate-fadeIn">
-                <CheckCircle className="w-5 h-5 text-green-600 shrink-0" />
+              <div
+                role="status"
+                className="bg-green-50 border-2 border-green-700 p-4 flex items-start gap-3 text-green-900 text-sm sm:text-base animate-fadeIn"
+              >
+                <CheckCircle className="w-6 h-6 text-green-700 shrink-0" aria-hidden="true" />
                 <div>
                   <strong>Quote Request Stored in Database! ({quoteRef})</strong> Our lead metal fabricator at Kibuye has been notified and will review your specifications.
                 </div>
@@ -315,83 +330,83 @@ export default function QuoteBuilder({ preselectedProduct }) {
           </div>
 
           {/* Right Live Estimate Summary (5 cols) */}
-          <div className="lg:col-span-5 bg-navy-900 text-white p-6 sm:p-10 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-navy-800">
-            <div>
-              <div className="flex items-center justify-between border-b border-navy-800 pb-4 mb-6">
+          <div className="lg:col-span-5 bg-navy-900 steel-dark text-white flex flex-col justify-between border-t-4 lg:border-t-0 lg:border-l-4 border-royal-600">
+            <div className="p-5 sm:p-10">
+              <div className="flex items-center justify-between border-b border-navy-600 pb-5 mb-6">
                 <div>
-                  <span className="text-[10px] font-mono uppercase text-blue-400 font-bold tracking-wider">
+                  <span className="stencil text-royal-400 font-medium">
                     Live Calculation
                   </span>
-                  <h3 className="text-xl font-bold text-white">Fabrication Summary</h3>
+                  <h3 className="text-3xl uppercase text-white leading-none mt-1">Fabrication Summary</h3>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-royal-600/30 border border-royal-500/40 flex items-center justify-center text-blue-300">
+                <div className="w-11 h-11 border-2 border-royal-500 text-royal-400 flex items-center justify-center shrink-0" aria-hidden="true">
                   <Wrench className="w-5 h-5" />
                 </div>
               </div>
 
-              {/* Estimate Pill */}
-              <div className="bg-navy-800/90 rounded-2xl p-5 border border-navy-700 mb-6">
-                <span className="text-xs text-slate-400 block font-mono">Estimated Price Bracket:</span>
-                <div className="text-2xl sm:text-3xl font-black text-white mt-1 text-blue-300">
+              {/* Estimate plate */}
+              <div className="bg-navy-800 border border-navy-600 border-l-8 border-l-royal-500 p-5 mb-6">
+                <span className="stencil text-slate-300 block">Estimated Price Bracket:</span>
+                <div className="font-display font-extrabold text-4xl sm:text-5xl text-royal-400 mt-1 leading-none">
                   {currentProject?.baseEstimate || "Custom Calculation"}
                 </div>
-                <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                <p className="text-sm text-slate-300 mt-3 leading-relaxed">
                   Final quote verified by physical workshop CAD layout or on-site measurement along Kibuye, Entebbe Road, or Greater Kampala.
                 </p>
               </div>
 
               {/* Selected Specs List */}
-              <div className="space-y-3 text-xs text-slate-300 divide-y divide-navy-800">
-                <div className="pt-2 flex justify-between">
+              <div className="text-sm text-slate-200 divide-y divide-navy-600 border-y border-navy-600">
+                <div className="py-3 flex justify-between gap-4">
                   <span className="text-slate-400">Structure Type:</span>
-                  <span className="font-semibold text-white">{projectType}</span>
+                  <span className="font-semibold text-white text-right">{projectType}</span>
                 </div>
-                <div className="pt-2 flex justify-between">
-                  <span className="text-slate-400">Material Standard:</span>
-                  <span className="font-semibold text-white max-w-[180px] text-right line-clamp-1">{metalType}</span>
+                <div className="py-3 flex justify-between gap-4">
+                  <span className="text-slate-400 shrink-0">Material Standard:</span>
+                  <span className="font-semibold text-white text-right">{metalType}</span>
                 </div>
-                <div className="pt-2 flex justify-between">
+                <div className="py-3 flex justify-between gap-4">
                   <span className="text-slate-400">Dimensions:</span>
-                  <span className="font-semibold text-white">{dimensions || "To be measured on-site"}</span>
+                  <span className="font-semibold text-white text-right">{dimensions || "To be measured on-site"}</span>
                 </div>
-                <div className="pt-2 flex justify-between">
-                  <span className="text-slate-400">Primer & Finish:</span>
-                  <span className="font-semibold text-white max-w-[180px] text-right line-clamp-1">{finish}</span>
+                <div className="py-3 flex justify-between gap-4">
+                  <span className="text-slate-400 shrink-0">Primer & Finish:</span>
+                  <span className="font-semibold text-white text-right">{finish}</span>
                 </div>
-                <div className="pt-2 flex justify-between">
+                <div className="py-3 flex justify-between gap-4">
                   <span className="text-slate-400">Site Location:</span>
-                  <span className="font-semibold text-white">{location || "Kampala / Wakiso"}</span>
+                  <span className="font-semibold text-white text-right">{location || "Kampala / Wakiso"}</span>
                 </div>
               </div>
 
               {/* Guarantees Included */}
-              <div className="mt-6 pt-6 border-t border-navy-800 space-y-2">
-                <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider font-mono">
+              <div className="mt-7 space-y-3">
+                <div className="stencil text-slate-300">
                   Included in Every Lutwama Quote:
                 </div>
-                <div className="text-xs text-slate-400 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <ul className="text-sm text-slate-200 space-y-2">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-royal-400 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>Free on-site consultation within Kampala</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-royal-400 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>Anti-rust zinc phosphate red oxide primer dip</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-royal-400 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>Ground-flush precision welds & structural warranty</span>
-                  </div>
-                </div>
+                  </li>
+                </ul>
               </div>
             </div>
 
             {/* Direct Call Workshop */}
-            <div className="mt-8 pt-4 border-t border-navy-800 flex items-center justify-between text-xs">
-              <span className="text-slate-400">Questions? Call Workshop:</span>
+            <div className="px-5 sm:px-10 py-5 border-t border-navy-600 bg-navy-950/60 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-slate-300">Questions? Call Workshop:</span>
               <a
                 href={`tel:${OFFICIAL_PHONE_RAW}`}
-                className="font-bold text-blue-300 hover:text-white"
+                className="font-display font-extrabold text-2xl tracking-wide text-royal-400 hover:text-white"
               >
                 {OFFICIAL_PHONE}
               </a>

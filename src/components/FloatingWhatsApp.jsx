@@ -1,34 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MessageSquare, X } from 'lucide-react';
 import { getWhatsAppInquiryUrl, OFFICIAL_PHONE } from '../utils/whatsapp';
 
 export default function FloatingWhatsApp() {
   const [showTooltip, setShowTooltip] = useState(true);
+  // The chat bubble only appears after the visitor has scrolled past the hero,
+  // so it never covers the headline, buttons or workshop plate.
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > 900);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const defaultGreeting = "Hello Lutwama Metal Works, I would like to inquire about your metal fabrication services.";
   const whatsappUrl = getWhatsAppInquiryUrl(defaultGreeting);
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end">
-      
-      {/* Speech Bubble / Tooltip */}
-      {showTooltip && (
-        <div className="mb-2 bg-white text-navy-800 p-3 rounded-2xl shadow-xl border border-slate-200 max-w-[240px] text-xs relative animate-bounce">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end pointer-events-none">
+
+      {/* Speech bubble: tablet/desktop only, after the hero, dismissible */}
+      {showTooltip && pastHero && (
+        <div className="hidden sm:block pointer-events-auto mb-3 bg-navy-900 text-white p-4 pr-10 border-l-4 border-royal-500 shadow-plate max-w-[260px] relative">
           <button
             onClick={(e) => {
               e.stopPropagation();
               setShowTooltip(false);
             }}
-            className="absolute -top-1.5 -right-1.5 bg-slate-200 hover:bg-slate-300 rounded-full p-0.5 text-slate-600"
+            className="absolute top-0 right-0 w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white"
             aria-label="Dismiss tooltip"
           >
-            <X className="w-3 h-3" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
-          <div className="flex items-center gap-1.5 font-bold text-slate-900 mb-0.5">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+          <div className="flex items-center gap-2 font-display font-bold uppercase tracking-wide text-base mb-1">
+            <span className="w-2 h-2 bg-green-400 animate-pulse" aria-hidden="true"></span>
             <span>Online Fabricator</span>
           </div>
-          <p className="text-[11px] text-slate-600 leading-snug">
+          <p className="text-[13px] text-slate-300 leading-snug">
             Need immediate sizing or price for a gate or roof truss? Chat with us directly!
           </p>
         </div>
@@ -39,11 +49,11 @@ export default function FloatingWhatsApp() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center gap-2.5 bg-green-500 hover:bg-green-600 text-white font-bold p-3.5 sm:px-5 sm:py-3.5 rounded-full shadow-2xl shadow-green-600/40 hover:shadow-green-600/60 transition-all hover:scale-105 active:scale-95 border-2 border-white"
+        className="pointer-events-auto group inline-flex items-center justify-center gap-2.5 min-w-[52px] min-h-[52px] bg-[#0F7A3F] hover:bg-[#0B6B37] text-white font-display font-bold uppercase tracking-wider text-[15px] px-3.5 sm:px-5 border-2 border-white shadow-[4px_4px_0_0_#0C0E11] transition-all hover:-translate-y-0.5 active:translate-y-0"
         aria-label="Chat with Lutwama Metal Works on WhatsApp"
       >
-        <MessageSquare className="w-6 h-6 fill-current" />
-        <span className="hidden sm:inline text-xs tracking-wide">
+        <MessageSquare className="w-6 h-6 fill-current" aria-hidden="true" />
+        <span className="hidden sm:inline">
           WhatsApp: {OFFICIAL_PHONE}
         </span>
       </a>

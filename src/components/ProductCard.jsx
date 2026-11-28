@@ -1,12 +1,12 @@
 import React from 'react';
-import { 
-  Eye, 
-  ShoppingCart, 
-  MessageSquare, 
-  Calculator, 
-  CheckCircle, 
-  ShieldCheck, 
-  Ruler 
+import {
+  Eye,
+  ShoppingCart,
+  MessageSquare,
+  Calculator,
+  CheckCircle,
+  ShieldCheck,
+  Ruler
 } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { useCart } from '../context/CartContext';
@@ -27,74 +27,78 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
   };
 
   return (
-    <div 
+    <div
       onClick={() => onViewDetails(product)}
-      className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer hover:border-royal-500/50"
+      className="group bg-white border border-slate-300 border-t-4 border-t-navy-900 hover:border-royal-600 hover:border-t-royal-600 hover:shadow-industrial-hover transition-all duration-200 flex flex-col justify-between cursor-pointer"
     >
       <div>
         {/* Product Image Box with Smart Fallback */}
-        <div className="relative">
+        <div className="relative overflow-hidden">
           <ProductImage
             src={product.image}
             alt={product.name}
             fallbackIcon={product.fallbackIcon}
             category={product.category}
-            className="h-60 w-full"
+            className="h-56 w-full"
           />
 
-          {/* Product Badge */}
+          {/* Product Badge: top-left corner tag, the image fallback keeps this corner clear */}
           {product.badge && (
-            <span className="absolute top-3 left-3 bg-navy-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-md border border-navy-700 font-mono tracking-wider">
+            <span className="absolute top-0 left-0 bg-royal-600 text-white text-[11px] font-mono font-medium uppercase tracking-stencil px-3 py-1.5 max-w-[85%]">
               {product.badge}
             </span>
           )}
 
-          {/* Quick View Pill on Hover */}
-          <div className="absolute inset-0 bg-navy-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <span className="bg-white/95 text-navy-800 text-xs font-bold px-3 py-2 rounded-xl shadow-lg flex items-center gap-1.5 transform translate-y-2 group-hover:translate-y-0 transition-transform">
-              <Eye className="w-4 h-4 text-royal-600" />
-              <span>Quick Specifications</span>
-            </span>
+          {/* Quick View bar slides up on hover */}
+          <div className="absolute inset-x-0 bottom-0 bg-navy-900/95 text-white translate-y-full group-hover:translate-y-0 transition-transform duration-200 flex items-center justify-center gap-2 py-2.5 pointer-events-none">
+            <Eye className="w-4 h-4 text-royal-400" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-stencil">Quick Specifications</span>
           </div>
         </div>
 
         {/* Content Section */}
         <div className="p-5">
           {/* Category Tag */}
-          <div className="text-[11px] font-bold uppercase tracking-wider text-royal-600 mb-1">
+          <div className="font-mono text-[11px] font-medium uppercase tracking-stencil text-royal-600 mb-1.5">
             {product.category}
           </div>
 
           {/* Product Title */}
-          <h3 className="font-extrabold text-slate-900 text-base group-hover:text-royal-600 transition-colors line-clamp-2 min-h-[44px]">
+          <h3 className="font-display font-bold text-navy-900 text-xl leading-tight group-hover:text-royal-600 transition-colors">
             {product.name}
           </h3>
 
-          {/* Key Specs Pill */}
-          <div className="mt-3 space-y-1.5 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-            <div className="flex items-start gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-royal-600 shrink-0 mt-0.5" />
-              <span className="line-clamp-1"><strong>Gauge:</strong> {product.materialGauge}</span>
+          {/* Key Specs */}
+          <dl className="mt-4 border-l-4 border-royal-600 bg-slate-50 px-3 py-2.5 space-y-2 text-[13px] leading-snug text-slate-700">
+            <div className="flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 text-royal-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-stencil text-slate-600">Gauge</dt>
+                <dd className="font-medium text-slate-800">{product.materialGauge}</dd>
+              </div>
             </div>
-            <div className="flex items-start gap-1.5">
-              <Ruler className="w-3.5 h-3.5 text-royal-600 shrink-0 mt-0.5" />
-              <span className="line-clamp-1"><strong>Size:</strong> {product.dimensions}</span>
+            <div className="flex items-start gap-2">
+              <Ruler className="w-4 h-4 text-royal-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-stencil text-slate-600">Size</dt>
+                <dd className="font-medium text-slate-800">{product.dimensions}</dd>
+              </div>
             </div>
-          </div>
+          </dl>
 
           {/* Price */}
-          <div className="mt-4 flex items-baseline justify-between border-t border-slate-100 pt-3">
-            <div>
-              <span className="text-[10px] uppercase font-mono text-slate-600 block">Kampala Workshop Price</span>
-              <span className="text-lg font-black text-navy-800 tracking-tight">
-                {product.priceFormatted}
-              </span>
+          <div className="mt-5 border-t border-slate-200 pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-stencil text-slate-600">Kampala Workshop Price</span>
+              {product.isQuoteBased && (
+                <span className="font-mono text-[10px] font-medium uppercase tracking-stencil text-navy-900 border border-navy-900 px-2 py-0.5">
+                  Site Measured
+                </span>
+              )}
             </div>
-            {product.isQuoteBased && (
-              <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                Site Measured
-              </span>
-            )}
+            <div className="mt-1 font-display text-3xl font-black leading-none text-navy-900">
+              {product.priceFormatted}
+            </div>
           </div>
         </div>
       </div>
@@ -107,18 +111,18 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
               e.stopPropagation();
               onRequestQuote(product);
             }}
-            className="w-full inline-flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition-colors shadow-sm"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-navy-900 hover:bg-royal-600 text-white font-display font-bold uppercase tracking-wider text-sm px-3 transition-colors"
           >
-            <Calculator className="w-3.5 h-3.5 text-royal-500" />
+            <Calculator className="w-4 h-4 text-royal-400 group-hover:text-white" aria-hidden="true" />
             <span>Request Structure Quote</span>
           </button>
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={handleAddToCart}
-              className="inline-flex items-center justify-center gap-1.5 bg-royal-600 hover:bg-royal-700 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition-all shadow-sm shadow-royal-600/20 active:scale-95"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-royal-600 hover:bg-royal-500 hover:text-navy-900 text-white font-display font-bold uppercase tracking-wider text-sm px-3 transition-colors active:bg-royal-700"
             >
-              <ShoppingCart className="w-3.5 h-3.5" />
+              <ShoppingCart className="w-4 h-4" aria-hidden="true" />
               <span>Add to Cart</span>
             </button>
             <button
@@ -126,9 +130,9 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
                 e.stopPropagation();
                 onViewDetails(product);
               }}
-              className="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 px-3 rounded-xl transition-colors"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 border-2 border-navy-900 text-navy-900 hover:bg-navy-900 hover:text-white font-display font-bold uppercase tracking-wider text-sm px-3 transition-colors"
             >
-              <Eye className="w-3.5 h-3.5 text-slate-600" />
+              <Eye className="w-4 h-4" aria-hidden="true" />
               <span>Details</span>
             </button>
           </div>
@@ -137,10 +141,10 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
         {/* WhatsApp Instant Inquire Button */}
         <button
           onClick={handleInquireWhatsApp}
-          className="w-full inline-flex items-center justify-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs py-2 rounded-xl transition-colors"
+          className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 border-2 border-green-700 text-green-800 hover:bg-green-700 hover:text-white font-display font-bold uppercase tracking-wider text-sm transition-colors"
           title="Direct WhatsApp chat with Lutwama Metal Works"
         >
-          <MessageSquare className="w-3.5 h-3.5 text-green-600 fill-current" />
+          <MessageSquare className="w-4 h-4 fill-current" aria-hidden="true" />
           <span>Inquire via WhatsApp</span>
         </button>
       </div>

@@ -40,7 +40,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
       <div className="fixed inset-0" onClick={onClose}></div>
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 z-10 max-h-[90vh] flex flex-col">
+      <div className="relative bg-white rounded-none max-w-3xl w-full overflow-hidden shadow-industrial border border-slate-200 z-10 max-h-[90vh] flex flex-col">
         
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
@@ -54,7 +54,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors"
+            className="p-2 rounded-none text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors"
             aria-label="Close modal"
           >
             <X className="w-6 h-6" />
@@ -66,7 +66,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             
             {/* Image display */}
-            <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">
+            <div className="rounded-none overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">
               <ProductImage
                 src={product.image}
                 alt={product.name}
@@ -82,7 +82,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
 
             {/* Price & Summary */}
             <div className="space-y-4">
-              <div className="bg-blue-50/70 p-4 rounded-2xl border border-blue-100">
+              <div className="bg-forge-50 p-4 rounded-none border border-forge-100">
                 <span className="text-xs uppercase font-mono text-royal-700 font-bold block">
                   Kampala Workshop Price
                 </span>
@@ -104,7 +104,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
                 <div className="space-y-3 pt-2">
                   <div className="flex items-center gap-4">
                     <span className="text-xs font-bold text-slate-700 uppercase">Quantity:</span>
-                    <div className="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-white">
+                    <div className="flex items-center border border-slate-300 rounded-none overflow-hidden bg-white">
                       <button
                         onClick={() => setQuantity(Math.max(1, quantity - 1))}
                         className="px-3 py-1.5 text-slate-600 hover:bg-slate-100 transition-colors"
@@ -128,7 +128,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <button
                       onClick={handleAddToCart}
-                      className="inline-flex items-center justify-center gap-2 bg-royal-600 hover:bg-royal-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition-all shadow-md active:scale-95"
+                      className="inline-flex items-center justify-center gap-2 bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-sm py-3 px-4 rounded-none transition-all shadow-industrial active:scale-95"
                     >
                       {addedNotice ? (
                         <>
@@ -145,7 +145,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
 
                     <button
                       onClick={handleWhatsApp}
-                      className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition-colors shadow-md"
+                      className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-none transition-colors shadow-industrial"
                     >
                       <MessageSquare className="w-4 h-4 fill-current" />
                       <span>WhatsApp Order</span>
@@ -159,13 +159,13 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
                       onClose();
                       onRequestQuote(product);
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-royal-600 hover:bg-royal-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition-colors shadow-md"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-sm py-3 px-4 rounded-none transition-colors shadow-industrial"
                   >
                     <span>Request Custom Site Measurement</span>
                   </button>
                   <button
                     onClick={handleWhatsApp}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition-colors shadow-md"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-none transition-colors shadow-industrial"
                   >
                     <MessageSquare className="w-4 h-4 fill-current" />
                     <span>Inquire Structure via WhatsApp</span>
@@ -183,22 +183,22 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="p-3 bg-slate-50 rounded-none border border-slate-200">
                 <span className="text-slate-600 font-mono text-[10px] uppercase block">Material & Gauge</span>
                 <span className="font-bold text-slate-800 text-sm mt-0.5 block">{product.materialGauge}</span>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="p-3 bg-slate-50 rounded-none border border-slate-200">
                 <span className="text-slate-600 font-mono text-[10px] uppercase block">Dimensions & Spans</span>
                 <span className="font-bold text-slate-800 text-sm mt-0.5 block">{product.dimensions}</span>
               </div>
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 sm:col-span-2">
+              <div className="p-3 bg-slate-50 rounded-none border border-slate-200 sm:col-span-2">
                 <span className="text-slate-600 font-mono text-[10px] uppercase block">Protective Finish Coating</span>
                 <span className="font-bold text-slate-800 text-sm mt-0.5 block">{product.finish}</span>
               </div>
             </div>
 
             {product.specifications && (
-              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <div className="bg-slate-50 rounded-none p-4 border border-slate-200">
                 <h4 className="font-bold text-xs uppercase text-slate-700 tracking-wider mb-2 font-mono">
                   Detailed Component Breakdown
                 </h4>
@@ -213,16 +213,16 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
               </div>
             )}
 
-            <div className="text-xs text-slate-600 leading-relaxed bg-slate-100/70 p-4 rounded-xl border border-slate-200">
+            <div className="text-xs text-slate-600 leading-relaxed bg-slate-100/70 p-4 rounded-none border border-slate-200">
               <h4 className="font-bold text-slate-800 mb-1">Fabricator's Note:</h4>
               <p>{product.fullDescription}</p>
             </div>
           </div>
 
           {/* Delivery & Pickup Info */}
-          <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="bg-forge-50 p-4 rounded-none border border-forge-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-royal-700 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-none bg-forge-100 text-royal-700 flex items-center justify-center shrink-0">
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
@@ -243,7 +243,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
         <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-colors"
+            className="px-5 py-2 rounded-none text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200 transition-colors"
           >
             Close Details
           </button>

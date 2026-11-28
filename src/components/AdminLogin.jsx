@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  Lock, 
-  User, 
-  KeyRound, 
-  ArrowLeft, 
-  ShieldCheck, 
-  AlertCircle, 
-  Eye, 
-  EyeOff, 
+import {
+  Lock,
+  User,
+  KeyRound,
+  ArrowLeft,
+  ShieldCheck,
+  AlertCircle,
+  Eye,
+  EyeOff,
   Wrench
 } from 'lucide-react';
 
@@ -52,133 +52,142 @@ export default function AdminLogin({ onLoginSuccess, onCancel }) {
   };
 
   return (
-    <div className="min-h-screen bg-navy-900 text-white flex flex-col justify-between relative overflow-hidden selection:bg-royal-600 selection:text-white">
-      
-      {/* Industrial Blueprint Subtle Grid Background */}
-      <div 
-        className="absolute inset-0 opacity-15 pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(#60A5FA 1px, transparent 1px)',
-          backgroundSize: '24px 24px'
-        }}
-      />
+    <div className="min-h-screen steel-dark text-white flex flex-col relative overflow-hidden">
 
-      {/* Decorative Radial Lighting */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-royal-600/20 blur-[120px] pointer-events-none rounded-full"></div>
+      {/* Forge glow behind the plate */}
+      <div className="absolute inset-0 forge-glow pointer-events-none" aria-hidden="true" />
+
+      {/* Hazard edge across the top */}
+      <div className="hazard-thin relative z-10 w-full" aria-hidden="true" />
 
       {/* Top Header */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex items-center justify-between">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={onCancel}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-white bg-navy-800/80 hover:bg-navy-700 px-3.5 py-2 rounded-xl border border-navy-700 transition-colors"
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 border border-navy-500 bg-navy-800 text-slate-200 hover:text-white hover:border-royal-500 font-display font-bold uppercase tracking-wider text-sm transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Return to Storefront</span>
         </button>
 
-        <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-green-400"></span>
+        <div className="stencil text-slate-300 flex items-center gap-2">
+          <span className="w-2 h-2 bg-green-400" aria-hidden="true"></span>
           <span>SQLite Database Active</span>
         </div>
       </div>
 
-      {/* Main Login Box */}
-      <div className="relative z-10 max-w-md w-full mx-auto px-4 sm:px-6 my-auto">
-        <div className="bg-navy-800/90 backdrop-blur-md rounded-3xl p-7 sm:p-9 border border-navy-700 shadow-2xl space-y-6">
-          
-          {/* Brand Header */}
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-royal-500 to-royal-700 flex items-center justify-center text-white mx-auto shadow-lg shadow-royal-600/30 border border-blue-400/30">
-              <Lock className="w-7 h-7 stroke-[2.2]" />
+      {/* Main Login Plate */}
+      <div className="relative z-10 w-full max-w-md mx-auto px-4 sm:px-6 py-8 my-auto">
+        <div className="bg-navy-800 border border-navy-500 cut-corner shadow-2xl">
+          <div className="hazard-thin" aria-hidden="true" />
+
+          <div className="p-6 sm:p-9 space-y-6">
+
+            {/* Brand Header */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-royal-600 text-white flex items-center justify-center shrink-0 border border-royal-400/60">
+                  <Wrench className="w-7 h-7 stroke-[2.2]" aria-hidden="true" />
+                </div>
+                <div className="leading-none">
+                  <div className="font-display font-extrabold uppercase text-2xl tracking-tight text-white">
+                    Lutwama <span className="text-royal-500">Metal Works</span>
+                  </div>
+                  <div className="stencil text-slate-300 mt-1.5 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-royal-400" aria-hidden="true" />
+                    <span>Restricted Workshop Portal</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <h2 className="text-4xl text-white">
+                  Workshop Manager Login
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed normal-case">
+                  Sign in to manage customer orders, custom quotes, and product pricing in SQLite.
+                </p>
+              </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy-900 border border-navy-700 text-blue-300 text-[10px] font-mono uppercase tracking-wider">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-              <span>Restricted Workshop Portal</span>
-            </div>
+            {/* Error Banner */}
+            {errorMessage && (
+              <div role="alert" className="bg-red-500/10 border border-red-400/50 border-l-4 border-l-red-400 p-3.5 text-red-200 text-sm flex items-start gap-2.5">
+                <AlertCircle className="w-5 h-5 text-red-300 shrink-0 mt-px" aria-hidden="true" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
 
-            <h2 className="text-2xl font-black text-white tracking-tight">
-              Workshop Manager Login
-            </h2>
-            <p className="text-xs text-slate-400">
-              Sign in to manage customer orders, custom quotes, and product pricing in SQLite.
-            </p>
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label htmlFor="admin-username" className="block stencil text-slate-200 mb-2">
+                  Username / Admin ID
+                </label>
+                <div className="relative">
+                  <User className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  <input
+                    id="admin-username"
+                    type="text"
+                    required
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Admin ID"
+                    className="w-full pl-11 pr-4 min-h-[48px] bg-navy-900 border border-navy-500 text-white text-base focus:outline-none focus:border-royal-500 focus:ring-2 focus:ring-royal-500/40 transition-colors placeholder-slate-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="admin-password" className="block stencil text-slate-200 mb-2">
+                  Password
+                </label>
+                <div className="relative">
+                  <KeyRound className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full pl-11 pr-12 min-h-[48px] bg-navy-900 border border-navy-500 text-white text-base focus:outline-none focus:border-royal-500 focus:ring-2 focus:ring-royal-500/40 transition-colors placeholder-slate-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-0 top-0 h-full w-12 flex items-center justify-center text-slate-300 hover:text-white"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-forge w-full text-lg py-3.5 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <span>Authenticating...</span>
+                ) : (
+                  <>
+                    <Lock className="w-5 h-5" aria-hidden="true" />
+                    <span>Log In to Dashboard</span>
+                  </>
+                )}
+              </button>
+            </form>
+
           </div>
-
-          {/* Error Banner */}
-          {errorMessage && (
-            <div className="bg-red-500/10 border border-red-500/30 p-3.5 rounded-xl text-red-300 text-xs flex items-center gap-2.5 animate-fadeIn">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-            <div>
-              <label className="block font-bold text-slate-300 mb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                Username / Admin ID
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
-                  className="w-full pl-10 pr-4 py-3 bg-navy-900 border border-navy-700 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500/40 focus:border-royal-500 transition-all placeholder-slate-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block font-bold text-slate-300 mb-1.5 uppercase font-mono text-[10px] tracking-wider">
-                Password
-              </label>
-              <div className="relative">
-                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full pl-10 pr-10 py-3 bg-navy-900 border border-navy-700 rounded-xl text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-royal-500/40 focus:border-royal-500 transition-all placeholder-slate-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 bg-royal-600 hover:bg-royal-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl transition-all shadow-lg shadow-royal-600/30 hover:shadow-royal-600/50 active:scale-95 disabled:opacity-50 border border-blue-400/30 mt-2"
-            >
-              {loading ? (
-                <span>Authenticating...</span>
-              ) : (
-                <>
-                  <Lock className="w-4 h-4" />
-                  <span>Log In to Dashboard</span>
-                </>
-              )}
-            </button>
-          </form>
-
-
         </div>
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 py-6 text-center text-xs text-slate-500 font-mono">
+      <div className="relative z-10 py-6 px-4 text-center stencil text-slate-400 normal-case tracking-wider">
         Lutwama Metal Works • Kibuye–Entebbe Road, Kampala, Uganda
       </div>
 

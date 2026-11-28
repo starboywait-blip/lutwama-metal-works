@@ -46,7 +46,7 @@ export default function LocationContact() {
         
         {/* Title */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-royal-600 text-xs font-bold uppercase tracking-wider mb-3 border border-blue-100">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-forge-50 text-royal-700 font-mono text-[11px] font-medium uppercase tracking-stencilr mb-3 border border-forge-100">
             <MapPin className="w-4 h-4 text-royal-600" />
             <span>Kibuye Workshop Location</span>
           </div>
@@ -67,8 +67,8 @@ export default function LocationContact() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               
               {/* Phone & WhatsApp */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-royal-600 flex items-center justify-center mb-3">
+              <div className="bg-white p-5 rounded-none border border-slate-200 shadow-sm">
+                <div className="w-10 h-10 rounded-none bg-forge-50 text-royal-600 flex items-center justify-center mb-3">
                   <Phone className="w-5 h-5" />
                 </div>
                 <h4 className="font-bold text-slate-900 text-sm">Call / WhatsApp Hotline</h4>
@@ -95,8 +95,8 @@ export default function LocationContact() {
               </div>
 
               {/* Working Hours */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-royal-600 flex items-center justify-center mb-3">
+              <div className="bg-white p-5 rounded-none border border-slate-200 shadow-sm">
+                <div className="w-10 h-10 rounded-none bg-forge-50 text-royal-600 flex items-center justify-center mb-3">
                   <Clock className="w-5 h-5" />
                 </div>
                 <h4 className="font-bold text-slate-900 text-sm">Workshop Operating Hours</h4>
@@ -118,7 +118,7 @@ export default function LocationContact() {
             </div>
 
             {/* Stylized Workshop Location Card & Interactive Direction Helper */}
-            <div className="bg-navy-900 text-white rounded-3xl p-6 sm:p-8 border border-navy-700 shadow-lg relative overflow-hidden">
+            <div className="bg-navy-900 text-white rounded-none p-6 sm:p-8 border border-navy-700 shadow-industrial relative overflow-hidden">
               <div 
                 className="absolute inset-0 opacity-10 pointer-events-none"
                 style={{
@@ -130,7 +130,7 @@ export default function LocationContact() {
               <div className="relative z-10 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-navy-700 pb-4">
                   <div>
-                    <span className="text-[10px] font-mono uppercase text-blue-400 tracking-wider">
+                    <span className="text-[10px] font-mono uppercase text-royal-400 tracking-wider">
                       Physical Yard Coordinates
                     </span>
                     <h3 className="text-lg font-black text-white">
@@ -144,9 +144,9 @@ export default function LocationContact() {
                 </div>
 
                 {/* Stylized Map View Graphic */}
-                <div className="bg-navy-800/90 rounded-2xl p-5 border border-navy-700 space-y-3">
+                <div className="bg-navy-800/90 rounded-none p-5 border border-navy-700 space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-royal-600/30 border border-royal-500/50 flex items-center justify-center text-blue-300 shrink-0">
+                    <div className="w-12 h-12 rounded-none bg-royal-600/30 border border-royal-500/50 flex items-center justify-center text-royal-400 shrink-0">
                       <MapPin className="w-6 h-6 text-royal-500 animate-bounce" />
                     </div>
                     <div>
@@ -179,7 +179,7 @@ export default function LocationContact() {
                     href={getWhatsAppInquiryUrl("Hello Lutwama Metal Works, please share your exact Google Maps pin / location along Kibuye–Entebbe Road.")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 bg-royal-600 hover:bg-royal-700 text-white font-bold px-4 py-2 rounded-xl transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold px-4 py-2 rounded-none transition-colors"
                   >
                     <Compass className="w-4 h-4" />
                     <span>Get WhatsApp Location Pin</span>
@@ -191,7 +191,7 @@ export default function LocationContact() {
           </div>
 
           {/* Direct Contact Form (5 cols) */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md space-y-5">
+          <div className="lg:col-span-5 bg-white rounded-none p-6 sm:p-8 border border-slate-200 shadow-industrial space-y-5">
             <div>
               <span className="text-[10px] font-mono uppercase text-royal-600 font-bold tracking-wider">
                 Direct Dispatch
@@ -213,7 +213,7 @@ export default function LocationContact() {
                   placeholder="e.g. Sarah Namubiru"
                   value={formState.name}
                   onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-2 focus:ring-royal-500/20"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-none text-slate-800 text-xs focus:ring-2 focus:ring-royal-500/20"
                 />
               </div>
 
@@ -225,7 +225,7 @@ export default function LocationContact() {
                   placeholder="0705 311 635"
                   value={formState.phone}
                   onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-2 focus:ring-royal-500/20"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-none text-slate-800 text-xs focus:ring-2 focus:ring-royal-500/20"
                 />
               </div>
 
@@ -234,7 +234,7 @@ export default function LocationContact() {
                 <select
                   value={formState.service}
                   onChange={(e) => setFormState({ ...formState, service: e.target.value })}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 text-xs"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-none text-slate-800 text-xs"
                 >
                   <option value="Gates & Security Doors">Compound Gates & Security Doors</option>
                   <option value="Burglar Proofing">Window Burglar Proofing Grills</option>
@@ -254,20 +254,20 @@ export default function LocationContact() {
                   placeholder="Tell us about your project requirements, compound location, or timeline..."
                   value={formState.message}
                   onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-800 text-xs focus:ring-2 focus:ring-royal-500/20"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-none text-slate-800 text-xs focus:ring-2 focus:ring-royal-500/20"
                 ></textarea>
               </div>
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 bg-royal-600 hover:bg-royal-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition-all shadow-md active:scale-95"
+                className="w-full inline-flex items-center justify-center gap-2 bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-xs sm:text-sm py-3 px-4 rounded-none transition-all shadow-industrial active:scale-95"
               >
                 <Send className="w-4 h-4" />
                 <span>Submit to Workshop Database</span>
               </button>
 
               {isSubmitted && (
-                <div className="p-3 bg-green-50 border border-green-200 rounded-xl text-green-800 text-xs flex items-center gap-2 animate-fadeIn">
+                <div className="p-3 bg-green-50 border border-green-200 rounded-none text-green-800 text-xs flex items-center gap-2 animate-fadeIn">
                   <CheckCircle className="w-4 h-4 text-green-600 shrink-0" />
                   <span>Thank you! Your message has been saved in our SQLite database and alerted to our Kibuye desk.</span>
                 </div>

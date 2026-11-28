@@ -135,12 +135,12 @@ export default function CartDrawer() {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between border-l border-slate-200">
+        <div className="w-screen max-w-md bg-white shadow-industrial flex flex-col justify-between border-l border-slate-200">
           
           {/* Header */}
           <div className="p-5 border-b border-slate-200 bg-navy-800 text-white flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-royal-600 flex items-center justify-center text-white">
+              <div className="w-9 h-9 rounded-none bg-royal-600 flex items-center justify-center text-white">
                 <ShoppingBag className="w-5 h-5" />
               </div>
               <div>
@@ -156,7 +156,7 @@ export default function CartDrawer() {
             </div>
             <button
               onClick={closeCart}
-              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-navy-700 transition-colors"
+              className="p-2 rounded-none text-slate-300 hover:text-white hover:bg-navy-700 transition-colors"
               aria-label="Close cart"
             >
               <X className="w-5 h-5" />
@@ -180,7 +180,7 @@ export default function CartDrawer() {
                     </p>
                     <button
                       onClick={closeCart}
-                      className="bg-royal-600 hover:bg-royal-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors"
+                      className="bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-xs px-5 py-2.5 rounded-none transition-colors"
                     >
                       Browse Products
                     </button>
@@ -190,10 +190,10 @@ export default function CartDrawer() {
                     {cartItems.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200"
+                        className="flex items-center gap-3 p-3 bg-slate-50 rounded-none border border-slate-200"
                       >
                         {/* Thumbnail */}
-                        <div className="w-16 h-16 rounded-xl bg-navy-800 overflow-hidden shrink-0 flex items-center justify-center text-white">
+                        <div className="w-16 h-16 rounded-none bg-navy-800 overflow-hidden shrink-0 flex items-center justify-center text-white">
                           <img
                             src={item.image}
                             alt={item.name}
@@ -270,9 +270,9 @@ export default function CartDrawer() {
                   <div className="space-y-2">
                     <label
                       onClick={() => setDeliveryOption('pickup')}
-                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 p-3 rounded-none border cursor-pointer transition-all ${
                         deliveryOption === 'pickup'
-                          ? 'border-royal-600 bg-blue-50/60'
+                          ? 'border-royal-600 bg-forge-50'
                           : 'border-slate-200'
                       }`}
                     >
@@ -296,9 +296,9 @@ export default function CartDrawer() {
 
                     <label
                       onClick={() => setDeliveryOption('delivery')}
-                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 p-3 rounded-none border cursor-pointer transition-all ${
                         deliveryOption === 'delivery'
-                          ? 'border-royal-600 bg-blue-50/60'
+                          ? 'border-royal-600 bg-forge-50'
                           : 'border-slate-200'
                       }`}
                     >
@@ -337,7 +337,7 @@ export default function CartDrawer() {
                       onChange={handleInputChange}
                       placeholder="Your Full Name *"
                       required
-                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
+                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-none text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
                     />
                   </div>
                   <div>
@@ -348,7 +348,7 @@ export default function CartDrawer() {
                       onChange={handleInputChange}
                       placeholder="Uganda Phone (e.g. 0705 311 635) *"
                       required
-                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
+                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-none text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
                     />
                   </div>
                   <div>
@@ -358,7 +358,7 @@ export default function CartDrawer() {
                       value={customerData.address}
                       onChange={handleInputChange}
                       placeholder="Delivery Site / Landmark (e.g., Lubowa, Makindye, Naalya)"
-                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
+                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-none text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
                     />
                   </div>
                   <div>
@@ -368,7 +368,7 @@ export default function CartDrawer() {
                       value={customerData.notes}
                       onChange={handleInputChange}
                       placeholder="Special instructions (e.g., custom color, left-hand swing door, specific gate rollers)"
-                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
+                      className="w-full p-2.5 text-xs bg-slate-50 border border-slate-300 rounded-none text-slate-800 focus:outline-none focus:ring-2 focus:ring-royal-500/20"
                     ></textarea>
                   </div>
                 </div>
@@ -384,9 +384,9 @@ export default function CartDrawer() {
                         key={method}
                         type="button"
                         onClick={() => setPaymentMethod(method)}
-                        className={`p-2.5 rounded-xl text-left border font-semibold transition-all ${
+                        className={`p-2.5 rounded-none text-left border font-semibold transition-all ${
                           paymentMethod === method
-                            ? 'border-royal-600 bg-blue-50/60 text-navy-800 ring-1 ring-royal-600'
+                            ? 'border-royal-600 bg-forge-50 text-navy-800 ring-1 ring-royal-600'
                             : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
@@ -408,7 +408,7 @@ export default function CartDrawer() {
                   <CheckCircle className="w-10 h-10" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-mono font-bold uppercase text-royal-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                  <span className="text-[11px] font-mono font-bold uppercase text-royal-600 bg-forge-50 px-2 py-0.5 rounded border border-forge-100">
                     Order Ref: {orderRef} (Saved to SQLite Database)
                   </span>
                   <h3 className="text-xl font-black text-navy-800 mt-2">
@@ -419,7 +419,7 @@ export default function CartDrawer() {
                   </p>
                 </div>
 
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-left space-y-2">
+                <div className="p-4 bg-slate-50 rounded-none border border-slate-200 text-xs text-left space-y-2">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Contact Number:</span>
                     <span className="font-bold text-navy-800">{customerData.phone}</span>
@@ -443,7 +443,7 @@ export default function CartDrawer() {
                 <div className="pt-2 flex flex-col gap-2">
                   <button
                     onClick={handleWhatsAppOrder}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-3 px-4 rounded-xl transition-colors shadow-md"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-3 px-4 rounded-none transition-colors shadow-industrial"
                   >
                     <MessageSquare className="w-4 h-4 fill-current" />
                     <span>Send Order Copy to WhatsApp</span>
@@ -489,7 +489,7 @@ export default function CartDrawer() {
                 <div className="space-y-2 pt-1">
                   <button
                     onClick={() => setStep('checkout')}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-royal-600 hover:bg-royal-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition-all shadow-md active:scale-95"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-sm py-3 px-4 rounded-none transition-all shadow-industrial active:scale-95"
                   >
                     <span>Proceed to Checkout</span>
                     <ArrowRight className="w-4 h-4" />
@@ -507,7 +507,7 @@ export default function CartDrawer() {
                   <button
                     onClick={handleWhatsAppOrder}
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-xl transition-all shadow-md active:scale-95"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-none transition-all shadow-industrial active:scale-95"
                   >
                     <MessageSquare className="w-4 h-4 fill-current" />
                     <span>Send Order to WhatsApp (0705 311 635)</span>
@@ -516,14 +516,14 @@ export default function CartDrawer() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setStep('cart')}
-                      className="w-1/3 text-xs font-bold text-slate-600 hover:bg-slate-200 py-2.5 rounded-xl transition-colors border border-slate-300"
+                      className="w-1/3 text-xs font-bold text-slate-600 hover:bg-slate-200 py-2.5 rounded-none transition-colors border border-slate-300"
                     >
                       Back to Cart
                     </button>
                     <button
                       onClick={handlePlaceOrder}
                       disabled={isSubmitting}
-                      className="w-2/3 inline-flex items-center justify-center gap-1.5 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition-colors"
+                      className="w-2/3 inline-flex items-center justify-center gap-1.5 bg-navy-800 hover:bg-navy-900 text-white font-bold text-xs py-2.5 px-3 rounded-none transition-colors"
                     >
                       <ShieldCheck className="w-4 h-4 text-royal-500" />
                       <span>Confirm & Store Order</span>

@@ -2,38 +2,200 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Lutwama Metal Works - Bold Industrial design system
+   Palette: charcoal "ink" + one accent, "forge" blue. Display type: Barlow
+   Condensed (uppercase). Body: Inter. Labels/specs: JetBrains Mono.
+   ========================================================================== */
+
 @layer base {
+  html {
+    scroll-padding-top: 5.5rem; /* anchor links clear the sticky nav */
+  }
   body {
-    @apply bg-white text-slate-800 antialiased;
+    @apply bg-paper text-ink-800 antialiased font-sans;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  ::selection {
+    @apply bg-forge-500 text-ink-950;
+  }
+  :focus-visible {
+    outline: 2px solid #2E8BFF;
+    outline-offset: 2px;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+  /* Big headings are always stamped in capitals */
+  h1, h2 {
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
   }
 }
 
-/* Custom industrial scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #F1F5F9;
-}
-::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+@layer components {
+  /* ---- Type ---- */
+  .display {
+    @apply font-display font-extrabold uppercase tracking-tight leading-[0.92];
+  }
+  .section-title {
+    @apply font-display font-extrabold uppercase tracking-tight leading-[0.95] text-4xl sm:text-5xl lg:text-6xl;
+  }
+  /* Small mono label with an blue bar in front, e.g. "01 / CATALOG" */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-forge-600;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply block h-[3px] w-7 bg-forge-500;
+  }
+  .eyebrow-dark {
+    @apply text-forge-400;
+  }
+
+  /* ---- Buttons (sharp, uppercase, heavy) ---- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-display text-[15px] font-bold uppercase tracking-[0.06em] leading-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-forge-500 text-ink-950 hover:bg-forge-400 active:bg-forge-600;
+  }
+  .btn-dark {
+    @apply btn bg-ink-950 text-white hover:bg-ink-600 active:bg-ink-900;
+  }
+  .btn-outline {
+    @apply btn border-2 border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white;
+  }
+  .btn-ghost {
+    @apply btn border border-white/30 text-white hover:border-forge-500 hover:text-forge-400;
+  }
+  .btn-whatsapp {
+    @apply btn bg-[#25D366] text-ink-950 hover:brightness-95;
+  }
+  .btn-sm {
+    @apply px-3.5 py-2.5 text-[13px];
+  }
+
+  /* ---- Form fields ---- */
+  .field {
+    @apply w-full border border-slate-300 bg-white px-3.5 py-3 text-sm text-ink-900 placeholder:text-slate-400 transition focus:border-forge-500 focus:outline-none focus:ring-2 focus:ring-forge-500/30;
+  }
+  .field-dark {
+    @apply w-full border border-white/15 bg-ink-800 px-3.5 py-3 text-sm text-white placeholder:text-ink-300 transition focus:border-forge-500 focus:outline-none focus:ring-2 focus:ring-forge-500/30;
+  }
+  .field-label {
+    @apply mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-slate-600;
+  }
+
+  /* ---- Surfaces ---- */
+  .panel {
+    @apply border border-slate-200 bg-white shadow-industrial;
+  }
+  .panel-dark {
+    @apply border border-white/10 bg-ink-800;
+  }
+  /* Product / content cards: square, with an blue edge that grows on hover */
+  .card-lift {
+    @apply relative border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-industrial-hover;
+  }
+  .tag {
+    @apply inline-flex items-center gap-1.5 bg-ink-950 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white;
+  }
+  .tag-forge {
+    @apply inline-flex items-center gap-1.5 bg-forge-500 px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-950;
+  }
+
+  /* ---- Industrial decoration ---- */
+  /* Orange / black warning-tape strip. Use with a height class, e.g. "hazard h-2". */
+  .hazard {
+    background: repeating-linear-gradient(-45deg, #2E8BFF 0 12px, #0A0C0E 12px 24px);
+  }
+  /* Faint engineering-paper grid on dark backgrounds */
+  .grid-blueprint {
+    background-color: #0A0C0E;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  /* Warm "weld glow" in a corner of a dark section */
+  .forge-glow {
+    background-image: radial-gradient(60% 55% at 85% 10%, rgba(46,139,255,.22), transparent 70%);
+  }
+  /* Cut corner (top-right) for big panels; NOT for buttons (clips focus ring) */
+  .chamfer {
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+  }
+  /* ---- Names used by the redesigned components ---- */
+  .stencil {
+    @apply font-mono font-medium uppercase tracking-stencil;
+  }
+  .btn-forge {
+    @apply btn bg-forge-500 text-ink-950 hover:bg-forge-400 active:bg-forge-600 min-h-[44px];
+  }
+  .btn-steel {
+    @apply btn border-2 border-white/30 bg-transparent text-white hover:border-forge-500 hover:text-forge-400 min-h-[44px];
+  }
+  .cut-corner {
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  }
+  .cut-corner-sm {
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .cut-corner-sm:focus-visible {
+    outline-offset: -5px;
+    outline-color: #0A0C0E;
+  }
+  .hazard-thin {
+    height: 6px;
+    background: repeating-linear-gradient(-45deg, #2E8BFF 0 8px, #0A0C0E 8px 16px);
+  }
+  /* Dark brushed-steel surface with a faint engineering grid */
+  .steel-dark {
+    background-color: #101316;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .steel-dark.forge-glow {
+    background-image:
+      radial-gradient(60% 55% at 85% 10%, rgba(46,139,255,.22), transparent 70%),
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+  }
+  /* Dark spec-plate card with a heavy blue top edge */
+  .steel-panel {
+    border: 1px solid rgba(255,255,255,.08);
+    border-top: 4px solid #2E8BFF;
+  }
+
+  /* Legacy helpers kept for compatibility */
+  .metal-pattern {
+    background-color: #101316;
+    background-image: radial-gradient(rgba(46,139,255,.18) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+  .metal-grid-light {
+    background-color: #FFFFFF;
+    background-image: radial-gradient(#D5DADF 1.2px, transparent 0);
+    background-size: 20px 20px;
+  }
 }
 
-/* Metal subtle texture background */
-.metal-pattern {
-  background-color: #0F2942;
-  background-image: radial-gradient(rgba(29, 78, 216, 0.25) 1px, transparent 0);
-  background-size: 24px 24px;
-}
+/* Scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #E9ECEE; }
+::-webkit-scrollbar-thumb { background: #3A444D; }
+::-webkit-scrollbar-thumb:hover { background: #2E8BFF; }
 
-.metal-grid-light {
-  background-color: #FFFFFF;
-  background-image: radial-gradient(#E2E8F0 1.2px, transparent 0);
-  background-size: 20px 20px;
+/* Respect people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
