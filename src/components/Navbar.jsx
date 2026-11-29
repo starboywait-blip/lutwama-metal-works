@@ -8,6 +8,7 @@ import {
   PhoneCall,
   ArrowUpRight
 } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
 import { useCart } from '../context/CartContext';
 import { OFFICIAL_PHONE_RAW } from '../utils/whatsapp';
 
@@ -26,15 +27,15 @@ export default function Navbar({ onOpenQuoteModal }) {
   return (
     <header className="sticky top-0 z-40 bg-navy-900 text-white border-b-2 border-royal-600 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.6)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[68px] sm:h-[76px] gap-3">
+        <div className="flex items-center justify-between h-[68px] sm:h-[76px] gap-2 sm:gap-3">
 
           {/* Brand Logo */}
-          <a href="#home" className="flex items-center gap-3 group shrink-0" aria-label="Lutwama Metal Works, home">
+          <a href="#home" className="flex items-center gap-2 sm:gap-3 group shrink-0" aria-label="Lutwama Metal Works, home">
             <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-royal-600 flex items-center justify-center text-white border border-royal-400/40 group-hover:bg-royal-500 transition-colors">
               <Wrench className="w-6 h-6 stroke-[2.4]" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <span className="block font-display font-black text-[22px] sm:text-[28px] leading-none tracking-tight uppercase text-white whitespace-nowrap">
+              <span className="block font-display font-black text-[18px] min-[400px]:text-[22px] sm:text-[28px] leading-none tracking-tight uppercase text-white whitespace-nowrap">
                 Lutwama <span className="text-royal-500">Metal Works</span>
               </span>
               <p className="hidden xl:block mt-1 stencil text-[10px] text-slate-400 whitespace-nowrap">
@@ -57,12 +58,14 @@ export default function Navbar({ onOpenQuoteModal }) {
           </nav>
 
           {/* Right Action Icons & Buttons */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+
+            <ThemeToggle />
 
             {/* Shopping Cart Button */}
             <button
               onClick={openCart}
-              className="relative min-w-[44px] min-h-[44px] px-3 bg-navy-800 hover:bg-navy-700 text-slate-100 border border-navy-500 hover:border-royal-500 transition-colors inline-flex items-center justify-center gap-2 group"
+              className="relative min-w-[40px] sm:min-w-[44px] min-h-[44px] px-2.5 sm:px-3 bg-navy-800 hover:bg-navy-700 text-slate-100 border border-navy-500 hover:border-royal-500 transition-colors inline-flex items-center justify-center gap-2 group"
               aria-label="View Shopping Cart"
             >
               <ShoppingCart className="w-5 h-5 text-royal-500" aria-hidden="true" />
@@ -86,7 +89,7 @@ export default function Navbar({ onOpenQuoteModal }) {
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-navy-800 text-slate-100 hover:text-white hover:bg-navy-700 transition-colors border border-navy-500"
+              className="lg:hidden min-w-[40px] sm:min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-navy-800 text-slate-100 hover:text-white hover:bg-navy-700 transition-colors border border-navy-500"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >

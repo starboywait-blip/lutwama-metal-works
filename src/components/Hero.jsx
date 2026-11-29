@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowRight,
   Calculator,
@@ -8,10 +8,33 @@ import {
   Truck
 } from 'lucide-react';
 import { OFFICIAL_PHONE_RAW } from '../utils/whatsapp';
+import ImageSlider from './ImageSlider';
 
 export default function Hero() {
+  const [slides, setSlides] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/hero')
+      .then((r) => (r.ok ? r.json() : { slides: [] }))
+      .then((d) => { if (alive && Array.isArray(d.slides)) setSlides(d.slides.slice(0, 5)); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   return (
     <section id="home" className="relative bg-navy-900 steel-dark forge-glow text-white overflow-hidden">
+      {/* Slideshow banner at the very top of the home page: up to 5 pictures chosen in the admin
+          under "Home Slideshow". Hidden until at least one picture has been uploaded. */}
+      {slides.length > 0 && (
+        <div className="relative border-b-4 border-royal-500 bg-navy-950">
+          <ImageSlider
+            images={slides}
+            alt="Lutwama Metal Works recent fabrication work"
+            interval={5000}
+            className="h-[38vh] min-h-[220px] max-h-[520px] w-full"
+          />
+        </div>
+      )}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28 sm:pt-16 lg:pt-20 lg:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
 

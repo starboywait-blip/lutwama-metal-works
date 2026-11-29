@@ -153,7 +153,27 @@ db.exec(`
     created_at TEXT DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(day);
+
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    location TEXT,
+    description TEXT,
+    completed TEXT,
+    images TEXT NOT NULL DEFAULT '[]',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
 `);
+
+// Up to 3 photos per product (JSON list). Older databases get the column added here.
+if (!db.prepare("SELECT 1 FROM pragma_table_info('products') WHERE name = 'images'").get()) {
+  db.exec("ALTER TABLE products ADD COLUMN images TEXT DEFAULT '[]'");
+}
 
 // ---- Admin account setup (passwords are always stored hashed) ----
 const LEGACY_DEFAULT_PASSWORD = 'lutwama2026'; // old publicly-known default; never accepted

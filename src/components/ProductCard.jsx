@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Ruler
 } from 'lucide-react';
-import ProductImage from './ProductImage';
+import ProductGallery from './ProductGallery';
 import { useCart } from '../context/CartContext';
 import { getProductWhatsAppUrl } from '../utils/whatsapp';
 
@@ -34,13 +34,7 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
       <div>
         {/* Product Image Box with Smart Fallback */}
         <div className="relative overflow-hidden">
-          <ProductImage
-            src={product.image}
-            alt={product.name}
-            fallbackIcon={product.fallbackIcon}
-            category={product.category}
-            className="h-56 w-full"
-          />
+          <ProductGallery product={product} className="h-56 w-full" />
 
           {/* Product Badge: top-left corner tag, the image fallback keeps this corner clear */}
           {product.badge && (

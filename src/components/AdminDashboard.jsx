@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { authFetch } from '../utils/api';
 import VisitorsPanel from './VisitorsPanel';
+import { SlideshowPanel, ProductPhotosPanel, ProjectsPanel } from './ContentManager';
 import { 
   Database, 
   ShoppingBag, 
@@ -433,6 +434,9 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
             { id: 'orders', label: 'Customer Orders', count: orders.length, icon: ShoppingBag },
             { id: 'quotes', label: 'Custom Quotes', count: quotes.length, icon: Calculator },
             { id: 'products', label: 'Product Catalog & Pricing', count: products.length, icon: Layers },
+            { id: 'slideshow', label: 'Home Slideshow', icon: Film },
+            { id: 'photos', label: 'Product Photos', icon: ImageIcon },
+            { id: 'projects', label: 'Past Projects', icon: Wrench },
             { id: 'media', label: 'Media & Video Uploads', count: mediaList.length, icon: Film },
             { id: 'messages', label: 'Inquiries', count: messages.length, icon: MessageSquare },
             { id: 'visitors', label: 'Visitors', icon: TrendingUp }
@@ -969,6 +973,10 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
         {/* TAB 5: MESSAGES */}
         {activeTab === 'visitors' && <VisitorsPanel />}
+
+        {activeTab === 'slideshow' && <SlideshowPanel />}
+        {activeTab === 'photos' && <ProductPhotosPanel />}
+        {activeTab === 'projects' && <ProjectsPanel />}
 
         {activeTab === 'messages' && (
           <div className="space-y-4">

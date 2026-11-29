@@ -12,7 +12,7 @@ import {
   Plus, 
   Minus 
 } from 'lucide-react';
-import ProductImage from './ProductImage';
+import ProductGallery from './ProductGallery';
 import { useCart } from '../context/CartContext';
 import { getProductWhatsAppUrl, OFFICIAL_PHONE } from '../utils/whatsapp';
 
@@ -67,13 +67,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
             
             {/* Image display */}
             <div className="rounded-none overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">
-              <ProductImage
-                src={product.image}
-                alt={product.name}
-                fallbackIcon={product.fallbackIcon}
-                category={product.category}
-                className="h-72 w-full"
-              />
+              <ProductGallery product={product} className="h-72 w-full" interval={5000} />
               <div className="p-3 bg-slate-50 text-[11px] text-slate-500 border-t border-slate-200 flex items-center justify-between font-mono">
                 <span>Location: Kibuye Yard</span>
                 <span>Finish: Red Oxide Dip</span>

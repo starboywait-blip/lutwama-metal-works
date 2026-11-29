@@ -65,7 +65,7 @@ export default function ProductImage({ src, alt, fallbackIcon, category, classNa
         />
       )}
 
-      {!hasError && !isVideo && (
+      {!hasError && !isVideo && src && (
         <img
           src={src}
           alt={alt}
