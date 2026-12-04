@@ -69,6 +69,7 @@ db.pragma = (str) => {
 
 // Enable WAL mode for high performance
 db.pragma('journal_mode = WAL');
+db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
 
 // Initialize schema
 db.exec(`
@@ -155,6 +156,50 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(day);
 `);
 
+// Additive schema migrations for existing installations.
+db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT DEFAULT CURRENT_TIMESTAMP)');
+if (!db.prepare('SELECT version FROM schema_migrations WHERE version = 1').get()) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const cols = new Set(db.prepare('PRAGMA table_info(orders)').all().map(c=>c.name));
+    if (!cols.has('request_id')) db.exec('ALTER TABLE orders ADD COLUMN request_id TEXT');
+    if (!cols.has('request_hash')) db.exec('ALTER TABLE orders ADD COLUMN request_hash TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_request ON orders(request_id); CREATE TABLE IF NOT EXISTS admin_sessions (id TEXT PRIMARY KEY, admin_id INTEGER NOT NULL REFERENCES admin_users(id), expires_at INTEGER NOT NULL); INSERT INTO schema_migrations(version) VALUES (1)');
+    db.exec('COMMIT');
+  } catch(e) { db.exec('ROLLBACK'); throw e; }
+}
+if (!db.prepare('SELECT version FROM schema_migrations WHERE version = 2').get()) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`CREATE TABLE IF NOT EXISTS admin_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, admin_id INTEGER NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP); CREATE INDEX IF NOT EXISTS idx_admin_audit_time ON admin_audit(created_at); INSERT INTO schema_migrations(version) VALUES (2);`);
+    db.exec('COMMIT');
+  } catch(e) { db.exec('ROLLBACK'); throw e; }
+}
+// Stage 2: durable outbox, idempotency tombstones and order status history.
+if (!db.prepare('SELECT version FROM schema_migrations WHERE version = 3').get()) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE notification_jobs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, job_key TEXT NOT NULL UNIQUE DEFAULT (lower(hex(randomblob(16)))),
+        kind TEXT NOT NULL, reference TEXT NOT NULL, channel TEXT NOT NULL CHECK(channel IN ('email','telegram')),
+        state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','sending','sent','failed')),
+        attempts INTEGER NOT NULL DEFAULT 0, next_at INTEGER NOT NULL, finished_at INTEGER,
+        UNIQUE(kind,reference,channel)
+      );
+      CREATE INDEX idx_notification_due ON notification_jobs(channel,state,next_at);
+      CREATE TABLE deleted_order_requests (request_id TEXT PRIMARY KEY, request_hash TEXT NOT NULL);
+      CREATE TRIGGER preserve_order_request BEFORE DELETE ON orders WHEN OLD.request_id IS NOT NULL AND OLD.request_hash IS NOT NULL
+        BEGIN INSERT OR IGNORE INTO deleted_order_requests VALUES(OLD.request_id,OLD.request_hash); END;
+      CREATE TABLE order_status_history (id INTEGER PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE, status TEXT NOT NULL, admin_id INTEGER REFERENCES admin_users(id), created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+      CREATE INDEX idx_order_history ON order_status_history(order_id,id);
+      INSERT INTO order_status_history(order_id,status) SELECT id,status FROM orders;
+      CREATE TRIGGER new_order_history AFTER INSERT ON orders BEGIN INSERT INTO order_status_history(order_id,status) VALUES(NEW.id,NEW.status); END;
+      INSERT INTO schema_migrations(version) VALUES(3);
+    `);
+    db.exec('COMMIT');
+  } catch(e) {db.exec('ROLLBACK');throw e;}
+}
 // ---- Admin account setup (passwords are always stored hashed) ----
 const LEGACY_DEFAULT_PASSWORD = 'lutwama2026'; // old publicly-known default; never accepted
 const randomPassword = () => crypto.randomBytes(12).toString('base64url');
@@ -225,7 +270,7 @@ if (countProducts.count === 0) {
       category: "Gates & Security Doors",
       price: 2400000,
       price_formatted: "UGX 2,400,000",
-      image: "/images/products/gate-1.jpg",
+      image: "/images/products/gate-1.jpeg",
       fallback_icon: "ShieldAlert",
       is_quote_based: 0,
       badge: "Best Seller",
@@ -246,7 +291,7 @@ if (countProducts.count === 0) {
       category: "Gates & Security Doors",
       price: 950000,
       price_formatted: "UGX 950,000",
-      image: "/images/products/door-1.jpg",
+      image: "/images/products/door-1.png",
       fallback_icon: "DoorClosed",
       is_quote_based: 0,
       badge: "High Security",
@@ -266,7 +311,7 @@ if (countProducts.count === 0) {
       category: "Windows & Burglar Proofing",
       price: 280000,
       price_formatted: "UGX 280,000 (per unit)",
-      image: "/images/products/window-1.jpg",
+      image: "/images/products/window-1.png",
       fallback_icon: "Grid",
       is_quote_based: 0,
       badge: "Architectural",
@@ -286,7 +331,7 @@ if (countProducts.count === 0) {
       category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
       price: 850000,
       price_formatted: "UGX 850,000",
-      image: "/images/products/dining-table-1.jpg",
+      image: "/images/products/dining-table-1.png",
       fallback_icon: "Layers",
       is_quote_based: 0,
       badge: "Handcrafted",
@@ -306,7 +351,7 @@ if (countProducts.count === 0) {
       category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
       price: 450000,
       price_formatted: "UGX 450,000",
-      image: "/images/products/desk-1.jpg",
+      image: "/images/products/desk-1.png",
       fallback_icon: "Laptop",
       is_quote_based: 0,
       badge: "Ergonomic & Rugged",
@@ -326,7 +371,7 @@ if (countProducts.count === 0) {
       category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
       price: 520000,
       price_formatted: "UGX 520,000 (Set of 4)",
-      image: "/images/products/chairs-1.jpg",
+      image: "/images/products/chairs-1.png",
       fallback_icon: "Armchair",
       is_quote_based: 0,
       badge: "Stackable Pack",
@@ -346,7 +391,7 @@ if (countProducts.count === 0) {
       category: "Gates & Security Doors",
       price: 350000,
       price_formatted: "UGX 350,000 (per meter)",
-      image: "/images/products/railing-1.jpg",
+      image: "/images/products/railing-1.png",
       fallback_icon: "Milestone",
       is_quote_based: 0,
       badge: "Custom Crafted",
@@ -366,7 +411,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 3500000,
       price_formatted: "From UGX 3,500,000",
-      image: "/images/products/trusses-1.jpg",
+      image: "/images/products/trusses-1.png",
       fallback_icon: "Triangle",
       is_quote_based: 1,
       badge: "Structural Engineering",
@@ -386,7 +431,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 2800000,
       price_formatted: "UGX 2,800,000",
-      image: "/images/products/car-shade-1.jpg",
+      image: "/images/products/car-shade-1.png",
       fallback_icon: "Car",
       is_quote_based: 0,
       badge: "UV & Storm Proof",
@@ -406,7 +451,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 6500000,
       price_formatted: "From UGX 6,500,000",
-      image: "/images/products/container-1.jpg",
+      image: "/images/products/container-1.png",
       fallback_icon: "Container",
       is_quote_based: 1,
       badge: "Turnkey Modular",
@@ -426,7 +471,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 1200000,
       price_formatted: "UGX 1,200,000",
-      image: "/images/products/tank-stand-1.jpg",
+      image: "/images/products/tank-stand-1.png",
       fallback_icon: "Cylinder",
       is_quote_based: 0,
       badge: "High Load Certified",

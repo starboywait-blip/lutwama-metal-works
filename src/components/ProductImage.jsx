@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ShieldAlert,
+  Fence,
   DoorClosed,
   Grid,
   Layers,
   Laptop,
   Armchair,
-  Milestone,
   Triangle,
   Car,
   Container,
@@ -17,13 +16,13 @@ import {
 } from 'lucide-react';
 
 const iconMap = {
-  ShieldAlert,
+  ShieldAlert: Fence,
   DoorClosed,
   Grid,
   Layers,
   Laptop,
   Armchair,
-  Milestone,
+  Milestone: Fence,
   Triangle,
   Car,
   Container,
@@ -31,7 +30,7 @@ const iconMap = {
   Hammer
 };
 
-export default function ProductImage({ src, alt, fallbackIcon, category, className = "h-56 w-full" }) {
+export default function ProductImage({ src, alt, fallbackIcon, category, className = "h-56 w-full", eager = false }) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -65,10 +64,12 @@ export default function ProductImage({ src, alt, fallbackIcon, category, classNa
         />
       )}
 
-      {!hasError && !isVideo && (
+      {!hasError && !isVideo && src && (
         <img
           src={src}
           alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
           onLoad={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
           className={`w-full h-full object-cover transition-transform duration-500 hover:scale-105 ${

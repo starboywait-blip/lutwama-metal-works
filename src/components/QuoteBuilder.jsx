@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import WhatsAppIcon from './WhatsAppIcon';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Calculator,
-  MessageSquare,
+
   Send,
   Ruler,
   Wrench,
@@ -56,17 +57,28 @@ export default function QuoteBuilder({ preselectedProduct }) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [quoteRef, setQuoteRef] = useState('');
 
-  const currentProject = PROJECT_TYPES.find(p => p.id === projectType) || PROJECT_TYPES[0];
+  const pending = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
+  useEffect(() => {
+    setProjectType(preselectedProduct?.name || 'Sliding Security Gate'); setIsSubmitted(false);
+  }, [preselectedProduct]);
+  const choices = preselectedProduct && !PROJECT_TYPES.some(p => p.id === preselectedProduct.name)
+    ? [...PROJECT_TYPES, { id: preselectedProduct.name, name: preselectedProduct.name, baseEstimate: 'Request a custom price' }]
+    : PROJECT_TYPES;
+  const currentProject = choices.find(p => p.id === projectType);
 
   const saveQuoteToDatabase = async () => {
-    let qId = 'Not saved (WhatsApp only)';
+    if (pending.current) return null;
+    pending.current = true; setSubmitting(true); setIsSubmitted(false);
+    if (!name.trim() || !phone.trim()) { pending.current = false; setSubmitting(false); alert('Enter your name and telephone number.'); return null; }
+    let qId = null;
     try {
       const res = await fetch('/api/quotes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          customer_name: name || 'Interested Client',
-          customer_phone: phone || 'Via WhatsApp',
+          customer_name: name,
+          customer_phone: phone,
           project_type: projectType,
           metal_type: metalType,
           dimensions: dimensions || "To be confirmed upon site visit",
@@ -77,17 +89,18 @@ export default function QuoteBuilder({ preselectedProduct }) {
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.quoteId) qId = data.quoteId;
+      if (!res.ok || !data.quoteId) throw Error(data.error || 'Quote could not be saved.');
+      qId = data.quoteId;
     } catch (err) {
-      console.warn('Backend quote post bypassed:', err);
-    }
+      alert(err.message || 'Quote could not be saved. Please retry.');
+    } finally { pending.current = false; setSubmitting(false); }
     setQuoteRef(qId);
     return qId;
   };
 
   const handleWhatsAppSubmit = async (e) => {
     e.preventDefault();
-    await saveQuoteToDatabase();
+    if (!await saveQuoteToDatabase()) return;
 
     const quoteData = {
       projectType,
@@ -106,7 +119,7 @@ export default function QuoteBuilder({ preselectedProduct }) {
 
   const handleDirectSubmit = async (e) => {
     e.preventDefault();
-    await saveQuoteToDatabase();
+    if (!await saveQuoteToDatabase()) return;
     setIsSubmitted(true);
   };
 
@@ -123,11 +136,11 @@ export default function QuoteBuilder({ preselectedProduct }) {
             <span className="stencil text-royal-700 font-medium">Interactive Custom Quote Builder</span>
           </div>
           <h2 className="text-4xl sm:text-5xl lg:text-6xl text-navy-900">
-            Calculate Your Metal Fabrication Estimate
+            Request Your Metal Fabrication Estimate
           </h2>
           <div className="hazard-thin w-24 mt-5" aria-hidden="true" />
           <p className="mt-5 text-slate-700 text-base sm:text-lg leading-relaxed">
-            Specify your dimensions, steel grade, and installation site in Kampala or Wakiso. All quotes are permanently recorded in our SQLite database and can be dispatched immediately to WhatsApp.
+            Specify your dimensions, steel grade, and installation site in Kampala or Wakiso. Submit your requirements for workshop review. Displayed price ranges are indicative only.
           </p>
         </div>
 
@@ -143,7 +156,7 @@ export default function QuoteBuilder({ preselectedProduct }) {
                 <span className="text-royal-600">Step 1:</span> Select Project Type
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {PROJECT_TYPES.map((pt) => {
+                {choices.map((pt) => {
                   const isSelected = projectType === pt.id;
                   return (
                     <button
@@ -294,20 +307,21 @@ export default function QuoteBuilder({ preselectedProduct }) {
               </div>
             </div>
 
+            <p className="text-sm">Your details are stored for workshop review. Choosing WhatsApp also opens a message containing the details you entered.</p>
             {/* Submission Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <button
                 type="button"
-                onClick={handleWhatsAppSubmit}
+                onClick={handleWhatsAppSubmit} disabled={submitting}
                 className="flex-1 inline-flex items-center justify-center gap-2.5 bg-green-700 hover:bg-green-800 text-white font-display font-bold uppercase tracking-wider text-lg min-h-[56px] py-3 px-6 transition-colors"
               >
-                <MessageSquare className="w-5 h-5 fill-current" aria-hidden="true" />
+                <WhatsAppIcon className="w-5 h-5 fill-current" aria-hidden="true" />
                 <span>Send Quote via WhatsApp (0705 311 635)</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleDirectSubmit}
+                onClick={handleDirectSubmit} disabled={submitting}
                 className="inline-flex items-center justify-center gap-2.5 bg-navy-900 hover:bg-royal-600 text-white font-display font-bold uppercase tracking-wider text-lg min-h-[56px] py-3 px-6 transition-colors"
               >
                 <Send className="w-4 h-4 text-royal-500" aria-hidden="true" />
@@ -322,7 +336,7 @@ export default function QuoteBuilder({ preselectedProduct }) {
               >
                 <CheckCircle className="w-6 h-6 text-green-700 shrink-0" aria-hidden="true" />
                 <div>
-                  <strong>Quote Request Stored in Database! ({quoteRef})</strong> Our lead metal fabricator at Kibuye has been notified and will review your specifications.
+                  <strong>Quote Request Stored in Database! ({quoteRef})</strong> The workshop can now review your specifications.
                 </div>
               </div>
             )}
@@ -346,9 +360,9 @@ export default function QuoteBuilder({ preselectedProduct }) {
 
               {/* Estimate plate */}
               <div className="bg-navy-800 border border-navy-600 border-l-8 border-l-royal-500 p-5 mb-6">
-                <span className="stencil text-slate-300 block">Estimated Price Bracket:</span>
+                <span className="stencil text-slate-300 block">Indicative Price Range (not a final quotation):</span>
                 <div className="font-display font-extrabold text-4xl sm:text-5xl text-royal-400 mt-1 leading-none">
-                  {currentProject?.baseEstimate || "Custom Calculation"}
+                  {currentProject?.baseEstimate || "Price subject to workshop review"}
                 </div>
                 <p className="text-sm text-slate-300 mt-3 leading-relaxed">
                   Final quote verified by physical workshop CAD layout or on-site measurement along Kibuye, Entebbe Road, or Greater Kampala.

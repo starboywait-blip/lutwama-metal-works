@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { CartProvider } from './context/CartContext';
 import TopInfoBar from './components/TopInfoBar';
 import Navbar from './components/Navbar';
@@ -12,19 +12,41 @@ import LocationContact from './components/LocationContact';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
-import AdminDashboard from './components/AdminDashboard';
-import AdminLogin from './components/AdminLogin';
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const AdminLogin = lazy(() => import('./components/AdminLogin'));
+const homeTitle = document.title;
+const homeDescription = 'Custom gates, security doors, burglar proofing, metal furniture, roof trusses, car shades and container fabrication in Kampala, Uganda.';
+const productPath = id => `/products/${encodeURIComponent(id)}`;
 
 export default function App() {
   const [modalProduct, setModalProduct] = useState(null);
   const [quoteProduct, setQuoteProduct] = useState(null);
+  const [route, setRoute] = useState(window.location.pathname);
+  const [routeError,setRouteError] = useState('');
+  const [routeRetry,setRouteRetry] = useState(0);
+  useEffect(()=>{const handler=()=>setRoute(window.location.pathname);window.addEventListener('popstate',handler);return()=>window.removeEventListener('popstate',handler);},[]);
+  useEffect(()=>{
+    const match=route.match(/^\/products\/([^/]+)\/?$/);
+    setRouteError('');
+    if(!match){setModalProduct(null);if(route!=='/'&&route.replace(/\/+$/,'')!=='/admin')setRouteError('Page not found.');return;}
+    const controller=new AbortController();
+    fetch(`/api/public-product/${match[1]}`,{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error(r.status===404?'This product is no longer available.':'Could not load this product.');return r.json();}).then(p=>{if(!controller.signal.aborted)setModalProduct(p);}).catch(e=>{if(!controller.signal.aborted){setModalProduct(null);setRouteError(e.message);}});
+    return()=>controller.abort();
+  },[route,routeRetry]);
+  useEffect(()=>{
+    if(route==='/admin')return;
+    const title=modalProduct?`${modalProduct.name} | Lutwama Metal Works`:(route==='/'?'Lutwama Metal Works | Metal Fabrication in Kampala, Uganda':homeTitle);
+    document.title=title;
+    const meta=document.querySelector('meta[name=description]');if(meta)meta.content=modalProduct?.shortDescription||homeDescription;
+    const canonical=document.querySelector('link[rel=canonical]');if(canonical)canonical.href=new URL(route,canonical.href).href;
+  },[modalProduct,route]);
   // The admin is a private address: yoursite.com/admin (there is no public button for it).
   const [isAdminView, setIsAdminView] = useState(
     () => window.location.pathname.replace(/\/+$/, '') === '/admin'
   );
   const leaveAdmin = () => {
     setIsAdminView(false);
-    window.history.replaceState({}, '', '/');
+    window.history.replaceState({}, '', '/'); setRoute('/');
   };
   const [adminUser, setAdminUser] = useState(() => {
     try {
@@ -38,14 +60,17 @@ export default function App() {
 
   const handleViewDetails = (product) => {
     setModalProduct(product);
+    const target=productPath(product.id); if(window.location.pathname!==target){window.history.pushState({},'',target);setRoute(target);}
   };
 
   const handleCloseModal = () => {
     setModalProduct(null);
+    if(window.location.pathname.startsWith('/products/')){window.history.replaceState({},'','/#catalog');setRoute('/');}
   };
 
   const handleRequestQuote = (product) => {
     setQuoteProduct(product);
+    handleCloseModal();
     const element = document.getElementById('quote-builder');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
@@ -76,7 +101,9 @@ export default function App() {
     }).catch(() => {});
   }, [isAdminView]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const token = localStorage.getItem('lutwama_admin_token');
+    if (token) { try { const response = await fetch('/api/admin/logout', {method:'POST',headers:{Authorization:`Bearer ${token}`}}); if (!response.ok && response.status !== 401) throw Error('Logout failed'); } catch { alert('Server logout could not be confirmed. Try again when connected.'); return; } }
     localStorage.removeItem('lutwama_admin_token');
     localStorage.removeItem('lutwama_admin_user');
     setAdminUser(null);
@@ -86,19 +113,19 @@ export default function App() {
   if (isAdminView) {
     if (!adminUser) {
       return (
-        <AdminLogin
+        <Suspense fallback={<p role="status">Loading administration…</p>}><AdminLogin
           onLoginSuccess={(user) => setAdminUser(user)}
           onCancel={leaveAdmin}
-        />
+        /></Suspense>
       );
     }
 
     return (
-      <AdminDashboard
+      <Suspense fallback={<p role="status">Loading administration…</p>}><AdminDashboard
         user={adminUser}
         onLogout={handleLogout}
         onClose={leaveAdmin}
-      />
+      /></Suspense>
     );
   }
 
@@ -122,6 +149,7 @@ export default function App() {
 
         {/* Main Sections */}
         <main id="main" className="flex-1">
+          {routeError && <div role="alert" className="bg-white p-4 text-center">{routeError} <button className="underline" onClick={()=>setRouteRetry(n=>n+1)}>Retry</button> <a className="underline" href="/">Return to catalogue</a></div>}
           <Hero />
           <TrustBadges />
           <Catalog 
@@ -140,12 +168,12 @@ export default function App() {
         <CartDrawer />
 
         {/* Product Details & Specs Modal */}
-        <ProductDetailModal
+        {modalProduct && <ProductDetailModal key={modalProduct.id}
           product={modalProduct}
           isOpen={!!modalProduct}
           onClose={handleCloseModal}
           onRequestQuote={handleRequestQuote}
-        />
+        />}
 
         {/* Floating WhatsApp Action Button */}
         <FloatingWhatsApp />

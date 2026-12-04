@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import WhatsAppIcon from './WhatsAppIcon';
+import React, { useState, useRef } from 'react';
 import { 
   MapPin, 
   Phone, 
   Clock, 
   Mail, 
-  MessageSquare, 
+
   Send, 
   CheckCircle, 
   Navigation,
@@ -20,9 +21,12 @@ export default function LocationContact() {
     service: 'General Inquiries'
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [sending,setSending]=useState(false);
+  const pending=useRef(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if(pending.current)return;pending.current=true;setSending(true);setIsSubmitted(false);
     try {
       const res = await fetch('/api/messages', {
         method: 'POST',
@@ -35,8 +39,10 @@ export default function LocationContact() {
         return;
       }
     } catch (err) {
-      console.warn('Backend message post bypassed:', err);
-    }
+      console.warn('Contact submission failed:', err);
+      alert('Your message could not be sent. Please retry or use WhatsApp.');
+      return;
+    } finally {pending.current=false;setSending(false);}
     setIsSubmitted(true);
   };
 
@@ -88,7 +94,7 @@ export default function LocationContact() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-green-600 hover:text-green-700"
                   >
-                    <MessageSquare className="w-3.5 h-3.5 fill-current" />
+                    <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
                     <span>Open WhatsApp Chat</span>
                   </a>
                 </div>
@@ -258,18 +264,19 @@ export default function LocationContact() {
                 ></textarea>
               </div>
 
+              <p>We use your contact and project details to respond to your enquiry. Please do not include payment credentials or other unnecessary sensitive details.</p>
               <button
-                type="submit"
+                type="submit" disabled={sending}
                 className="w-full inline-flex items-center justify-center gap-2 bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-xs sm:text-sm py-3 px-4 rounded-none transition-all shadow-industrial active:scale-95"
               >
                 <Send className="w-4 h-4" />
-                <span>Submit to Workshop Database</span>
+                <span>Send message</span>
               </button>
 
               {isSubmitted && (
                 <div className="p-3 bg-green-50 border border-green-200 rounded-none text-green-800 text-xs flex items-center gap-2 animate-fadeIn">
                   <CheckCircle className="w-4 h-4 text-green-600 shrink-0" />
-                  <span>Thank you! Your message has been saved in our SQLite database and alerted to our Kibuye desk.</span>
+                  <span>Thank you! Your message has been recorded for the workshop to review.</span>
                 </div>
               )}
             </form>

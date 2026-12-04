@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import WhatsAppIcon from './WhatsAppIcon';
+import React, { useState, useRef } from 'react';
 import { 
   X, 
   Trash2, 
@@ -7,7 +8,7 @@ import {
   ShoppingBag, 
   ArrowRight, 
   CheckCircle, 
-  MessageSquare, 
+
   Truck, 
   MapPin, 
   CreditCard, 
@@ -40,6 +41,9 @@ export default function CartDrawer() {
   });
   const [orderRef, setOrderRef] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const pending = useRef(false);
+  const request = useRef(null);
 
   if (!isCartOpen) return null;
 
@@ -55,10 +59,7 @@ export default function CartDrawer() {
   // so only product ids and quantities are sent. Returns { orderId, total } or { error }.
   const saveOrderToDatabase = async () => {
     try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const payload = {
           customer_name: customerData.name,
           customer_phone: customerData.phone,
           delivery_address: customerData.address,
@@ -66,62 +67,56 @@ export default function CartDrawer() {
           payment_method: paymentMethod,
           notes: customerData.notes,
           items: cartItems.map(it => ({ id: it.id, quantity: it.quantity }))
-        })
+      };
+      const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload))))).map(x=>x.toString(16).padStart(2,'0')).join('');
+      if (!request.current || request.current.fingerprint !== fingerprint) {
+        let previous;try{previous=JSON.parse(sessionStorage.getItem('lmw_pending_order'));}catch{}
+        request.current = previous?.fingerprint===fingerprint && previous?.key ? previous : { fingerprint, key: crypto.randomUUID() };
+        try{sessionStorage.setItem('lmw_pending_order',JSON.stringify(request.current));}catch{}
+      }
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, request_id: request.current.key })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         return { error: data.error || 'Could not save your order.' };
       }
-      return { orderId: data.orderId, total: data.total };
+      return { orderId: data.orderId, total: data.total, items: data.items };
     } catch (err) {
-      console.warn('Order could not be saved:', err);
+      console.warn('Order could not be saved.');
       return { error: 'Could not reach the server.' };
     }
   };
 
-  const handleWhatsAppOrder = async () => {
-    if (!customerData.name || !customerData.phone) {
-      alert("Please enter your name and phone number before sending the order.");
-      return;
-    }
-    setIsSubmitting(true);
-    const saved = await saveOrderToDatabase();
-    // The WhatsApp message is a separate channel, so it still opens if saving failed.
-    setOrderRef(saved.orderId || 'Not saved (WhatsApp only)');
-
-    // Open WhatsApp (use the server-calculated total when available)
-    const url = getOrderWhatsAppUrl(
-      cartItems,
-      customerData,
-      saved.total ?? totalAmount,
-      deliveryOption,
-      paymentMethod
-    );
+  const shareReceipt = (saved) => {
+    const url = getOrderWhatsAppUrl(saved.items, saved.customer, saved.total,
+      saved.delivery, saved.payment, saved.orderId);
     window.open(url, '_blank', 'noopener,noreferrer');
-
-    setIsSubmitting(false);
-    setStep('success');
   };
-
-  const handlePlaceOrder = async (e) => {
-    e.preventDefault();
-    if (!customerData.name || !customerData.phone) {
-      alert("Please enter your name and phone number.");
-      return;
+  const submitOrder = async (share = false) => {
+    if (receipt) { if (share) shareReceipt(receipt); return; }
+    if (pending.current) return;
+    if (!customerData.name.trim() || !customerData.phone.trim() ||
+        (deliveryOption === 'delivery' && !customerData.address.trim())) {
+      alert('Enter your name, telephone and delivery address if required.'); return;
     }
-    setIsSubmitting(true);
-    const saved = await saveOrderToDatabase();
-    setIsSubmitting(false);
-    if (!saved.orderId) {
-      alert(saved.error);
-      return;
-    }
-    setOrderRef(saved.orderId);
-    setStep('success');
+    pending.current = true; setIsSubmitting(true);
+    try {
+      const saved = await saveOrderToDatabase();
+      if (!saved.orderId || !Array.isArray(saved.items)) { alert(saved.error || 'Order not confirmed. Please retry.'); return; }
+      const record = { ...saved, customer: { ...customerData }, delivery: deliveryOption, payment: paymentMethod };
+      setReceipt(record); setOrderRef(saved.orderId); setStep('success'); clearCart();
+      try{sessionStorage.removeItem('lmw_pending_order');}catch{}
+      if (share) shareReceipt(record);
+    } finally { pending.current = false; setIsSubmitting(false); }
   };
+  const handleWhatsAppOrder = () => submitOrder(true);
+  const handlePlaceOrder = (e) => { e.preventDefault(); return submitOrder(false); };
 
   const handleReset = () => {
-    clearCart();
+    setReceipt(null); request.current = null;
     setStep('cart');
     closeCart();
   };
@@ -131,7 +126,7 @@ export default function CartDrawer() {
       {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-navy-900/70 backdrop-blur-sm transition-opacity"
-        onClick={closeCart}
+        onClick={step === 'success' ? handleReset : closeCart}
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -147,15 +142,15 @@ export default function CartDrawer() {
                 <h2 className="text-base font-bold tracking-tight">
                   {step === 'cart' && 'Your Shopping Cart'}
                   {step === 'checkout' && 'Uganda Checkout'}
-                  {step === 'success' && 'Order Stored & Confirmed!'}
+                  {step === 'success' && 'Order received'}
                 </h2>
                 <p className="text-[11px] text-slate-300 font-mono">
-                  {cartItems.length} item{cartItems.length === 1 ? '' : 's'} selected
+                  {step === 'success' ? receipt?.items.length ?? 0 : cartItems.length} product line(s)
                 </p>
               </div>
             </div>
             <button
-              onClick={closeCart}
+              onClick={step === 'success' ? handleReset : closeCart}
               className="p-2 rounded-none text-slate-300 hover:text-white hover:bg-navy-700 transition-colors"
               aria-label="Close cart"
             >
@@ -179,7 +174,7 @@ export default function CartDrawer() {
                       Browse our heavy-duty gates, security doors, burglar bars, and metallic furniture in the catalog.
                     </p>
                     <button
-                      onClick={closeCart}
+                      onClick={step === 'success' ? handleReset : closeCart}
                       className="bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-xs px-5 py-2.5 rounded-none transition-colors"
                     >
                       Browse Products
@@ -374,6 +369,7 @@ export default function CartDrawer() {
                 </div>
 
                 {/* Payment Method */}
+                <p className="text-xs text-slate-600">Payment method is a preference only. No money is collected on this website. The workshop will confirm payment arrangements.</p>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 font-mono">
                     3. Payment Preference
@@ -409,20 +405,20 @@ export default function CartDrawer() {
                 </div>
                 <div>
                   <span className="text-[11px] font-mono font-bold uppercase text-royal-600 bg-forge-50 px-2 py-0.5 rounded border border-forge-100">
-                    Order Ref: {orderRef} (Saved to SQLite Database)
+                    Order Ref: {orderRef}
                   </span>
                   <h3 className="text-xl font-black text-navy-800 mt-2">
-                    Thank You, {customerData.name || 'Customer'}!
+                    Thank You, {receipt?.customer.name || 'Customer'}!
                   </h3>
                   <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                    Your metal fabrication order has been stored in the workshop SQLite database and dispatched to our master fabricator along Kibuye–Entebbe Road.
+                    Your order has been saved. The workshop will confirm availability, payment and fulfilment.
                   </p>
                 </div>
 
                 <div className="p-4 bg-slate-50 rounded-none border border-slate-200 text-xs text-left space-y-2">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Contact Number:</span>
-                    <span className="font-bold text-navy-800">{customerData.phone}</span>
+                    <span className="font-bold text-navy-800">{receipt?.customer.phone}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Fulfillment:</span>
@@ -436,7 +432,7 @@ export default function CartDrawer() {
                   </div>
                   <div className="flex justify-between pt-2 border-t border-slate-200 text-sm">
                     <span className="font-bold text-slate-800">Total UGX:</span>
-                    <span className="font-black text-royal-600 font-mono">{formatUGX(totalAmount)}</span>
+                    <span className="font-black text-royal-600 font-mono">{formatUGX(receipt?.total ?? totalAmount)}</span>
                   </div>
                 </div>
 
@@ -445,7 +441,7 @@ export default function CartDrawer() {
                     onClick={handleWhatsAppOrder}
                     className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-3 px-4 rounded-none transition-colors shadow-industrial"
                   >
-                    <MessageSquare className="w-4 h-4 fill-current" />
+                    <WhatsAppIcon className="w-4 h-4 fill-current" />
                     <span>Send Order Copy to WhatsApp</span>
                   </button>
 
@@ -495,7 +491,7 @@ export default function CartDrawer() {
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={closeCart}
+                    onClick={step === 'success' ? handleReset : closeCart}
                     className="w-full text-center text-xs font-bold text-slate-500 hover:text-slate-800 py-1 transition-colors"
                   >
                     Continue Shopping
@@ -509,7 +505,7 @@ export default function CartDrawer() {
                     disabled={isSubmitting}
                     className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-none transition-all shadow-industrial active:scale-95"
                   >
-                    <MessageSquare className="w-4 h-4 fill-current" />
+                    <WhatsAppIcon className="w-4 h-4 fill-current" />
                     <span>Send Order to WhatsApp (0705 311 635)</span>
                   </button>
 

@@ -1,26 +1,28 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Search, SlidersHorizontal, Layers, Check, ShieldCheck } from 'lucide-react';
 import ProductCard from './ProductCard';
-import { CATEGORIES, PRODUCTS as DEFAULT_PRODUCTS } from '../data/products';
+import { CATEGORIES } from '../data/products';
 
 export default function Catalog({ onViewDetails, onRequestQuote }) {
-  const [productsList, setProductsList] = useState(DEFAULT_PRODUCTS);
+  const [productsList, setProductsList] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
 
+  const [loadState, setLoadState] = useState('loading');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    fetch('/api/products')
-      .then(res => res.json())
+    const controller = new AbortController();
+    setLoadState('loading');
+    fetch('/api/products', { signal: controller.signal })
+      .then(res => { if (!res.ok) throw Error('Catalogue unavailable'); return res.json(); })
       .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setProductsList(data);
-        }
+        if (!Array.isArray(data)) throw Error('Invalid catalogue');
+        if (!controller.signal.aborted) { setProductsList(data); setLoadState('ready'); }
       })
-      .catch(err => {
-        console.warn('Using local catalog products fallback:', err);
-      });
-  }, []);
+      .catch(() => { if (!controller.signal.aborted) { setProductsList([]); setLoadState('error'); } });
+    return () => controller.abort();
+  }, [attempt]);
 
   const filteredProducts = useMemo(() => {
     return productsList.filter((product) => {
@@ -29,8 +31,8 @@ export default function Catalog({ onViewDetails, onRequestQuote }) {
       const matchesSearch =
         product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         product.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.shortDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.materialGauge.toLowerCase().includes(searchQuery.toLowerCase());
+        (product.shortDescription||'').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (product.materialGauge||'').toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     }).sort((a, b) => {
       if (sortBy === "price-low") return a.price - b.price;
@@ -138,7 +140,7 @@ export default function Catalog({ onViewDetails, onRequestQuote }) {
         </div>
 
         {/* Product Grid */}
-        {filteredProducts.length > 0 ? (
+        {loadState !== 'ready' ? (<div role="status" className="bg-white p-6 text-center">{loadState === 'loading' ? 'Loading catalogue…' : <><p>Catalogue unavailable. Please try again.</p><button className="underline mt-2" onClick={() => setAttempt(v => v + 1)}>Retry</button></>}</div>) : filteredProducts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredProducts.map((product) => (
               <ProductCard

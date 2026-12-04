@@ -1,8 +1,9 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import React from 'react';
 import {
   Eye,
   ShoppingCart,
-  MessageSquare,
+
   Calculator,
   CheckCircle,
   ShieldCheck,
@@ -65,7 +66,7 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
 
           {/* Product Title */}
           <h3 className="font-display font-bold text-navy-900 text-xl leading-tight group-hover:text-royal-600 transition-colors">
-            {product.name}
+            <a href={`/products/${encodeURIComponent(product.id)}`} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){e.stopPropagation();return;}e.preventDefault();e.stopPropagation();onViewDetails(product);}}>{product.name}</a>
           </h3>
 
           {/* Key Specs */}
@@ -144,7 +145,7 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
           className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 border-2 border-green-700 text-green-800 hover:bg-green-700 hover:text-white font-display font-bold uppercase tracking-wider text-sm transition-colors"
           title="Direct WhatsApp chat with Lutwama Metal Works"
         >
-          <MessageSquare className="w-4 h-4 fill-current" aria-hidden="true" />
+          <WhatsAppIcon className="w-4 h-4 fill-current" aria-hidden="true" />
           <span>Inquire via WhatsApp</span>
         </button>
       </div>

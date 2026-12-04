@@ -52,8 +52,8 @@ disabled and replaced with a one-time random password.
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Frontend:** React 18, Vite 5, Tailwind CSS, Lucide Icons
-- **Backend:** Node.js (v26+), Express, Built-in `node:sqlite` (zero C++ compile dependencies)
+- **Frontend:** React 18, Vite 8, Tailwind CSS, Lucide Icons
+- **Backend:** Node.js (>=22.13.0 <25; Node 24 recommended), Express, Built-in `node:sqlite` (zero C++ compile dependencies)
 - **Database:** SQLite (`server/database/lutwama.db`) with WAL mode enabled
 - **Storage:** Local media uploads under `public/uploads`
 - **Proxy:** Vite dev server automatically proxies `/api` and `/uploads` requests to port 5000
@@ -75,3 +75,10 @@ mount path so the database and uploads survive restarts and redeploys.
   and you are notified of every new order, quote and message. Nothing is sent until these are set.
 - **Visitors:** the admin has a Visitors tab (daily visitors, phone vs computer, where people came from).
   It uses no cookies and stores no IP addresses.
+
+
+## Stage 2 operational verification
+See [Stage 2 release checklist](docs/STAGE2-OPERATIONS.md). The original UI and CSS are retained.
+Use `npm run build`, `npm test`, then set `PUBLIC_SITE_URL` to the actual HTTPS origin and start the built app with `npm start`.
+Run `npm run check:site` against port 5000 for read-only health, media and crawlability checks.
+Alerts are now durable reference-only messages; administrators retrieve details inside the protected dashboard.

@@ -45,7 +45,7 @@ export function getQuoteWhatsAppUrl(quoteData) {
 /**
  * Creates a WhatsApp link for Checkout Order Summary
  */
-export function getOrderWhatsAppUrl(cartItems, customerData, subtotal, deliveryOption, paymentMethod) {
+export function getOrderWhatsAppUrl(cartItems, customerData, subtotal, deliveryOption, paymentMethod, orderId) {
   const itemsList = cartItems.map((item, idx) => {
     return `${idx + 1}. ${item.name} (x${item.quantity}) - UGX ${(item.price * item.quantity).toLocaleString()}`;
   }).join('\n');
@@ -54,7 +54,7 @@ export function getOrderWhatsAppUrl(cartItems, customerData, subtotal, deliveryO
     ? 'Delivery & Site Installation (Kampala / Wakiso)' 
     : 'Workshop Pickup (Kibuye–Entebbe Rd, Kampala)';
 
-  const message = `*NEW ORDER - LUTWAMA METAL WORKS*\n\n` +
+  const message = `*ORDER - LUTWAMA METAL WORKS*\n${orderId ? `Reference: ${orderId}\n` : ''}\n` +
     `*Customer Details:*\n` +
     `- Name: ${customerData.name}\n` +
     `- Phone: ${customerData.phone}\n` +

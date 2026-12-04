@@ -1,3 +1,4 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import React, { useState } from 'react';
 import { 
   Building2, 
@@ -6,7 +7,7 @@ import {
   ShieldCheck, 
   Star, 
   ArrowRight, 
-  MessageSquare,
+
   Wrench
 } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
@@ -124,7 +125,7 @@ export default function ProjectsGallery() {
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 hover:border-slate-300 font-bold text-xs py-2.5 rounded-none transition-all shadow-sm"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-green-600 fill-current" />
+                  <WhatsAppIcon className="w-3.5 h-3.5 text-green-600 fill-current" />
                   <span>Request Similar Build on WhatsApp</span>
                 </a>
               </div>
@@ -146,7 +147,7 @@ export default function ProjectsGallery() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-royal-500 hover:bg-royal-400 text-navy-950 font-bold text-sm px-6 py-3 rounded-none transition-all shadow-industrial shrink-0"
           >
-            <MessageSquare className="w-4 h-4 fill-current" />
+            <WhatsAppIcon className="w-4 h-4 fill-current" />
             <span>Send Blueprint to WhatsApp</span>
           </a>
         </div>

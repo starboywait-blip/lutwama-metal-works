@@ -1,3 +1,4 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import React from 'react';
 import {
   Wrench,
@@ -5,7 +6,7 @@ import {
   MapPin,
   Clock,
   ShieldCheck,
-  MessageSquare,
+
   ArrowUp,
   Layers,
   Truck,
@@ -81,7 +82,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 min-h-[48px] bg-[#0F7A3F] hover:bg-[#0B6B37] text-white font-display font-bold uppercase tracking-wider text-[16px] px-5 transition-colors"
             >
-              <MessageSquare className="w-5 h-5 fill-current" aria-hidden="true" />
+              <WhatsAppIcon className="w-5 h-5 fill-current" aria-hidden="true" />
               <span>WhatsApp: {OFFICIAL_PHONE}</span>
             </a>
           </div>

@@ -1,3 +1,4 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import React, { useState, useEffect, useRef } from 'react';
 import { authFetch } from '../utils/api';
 import VisitorsPanel from './VisitorsPanel';
@@ -71,12 +72,12 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
     setLoading(true);
     try {
       const [statsRes, ordersRes, quotesRes, productsRes, messagesRes, mediaRes] = await Promise.all([
-        authFetch('/api/stats').then(r => r.json()).catch(() => ({})),
-        authFetch('/api/orders').then(r => r.json()).catch(() => []),
-        authFetch('/api/quotes').then(r => r.json()).catch(() => []),
-        authFetch('/api/products').then(r => r.json()).catch(() => []),
-        authFetch('/api/messages').then(r => r.json()).catch(() => []),
-        authFetch('/api/media').then(r => r.json()).catch(() => [])
+        authFetch('/api/stats').then(async r => { if (!r.ok) throw Error(`Dashboard request failed (${r.status})`); return r.json(); }),
+        authFetch('/api/orders').then(async r => { if (!r.ok) throw Error(`Dashboard request failed (${r.status})`); return r.json(); }),
+        authFetch('/api/quotes').then(async r => { if (!r.ok) throw Error(`Dashboard request failed (${r.status})`); return r.json(); }),
+        authFetch('/api/admin/products').then(async r => { if (!r.ok) throw Error(`Dashboard request failed (${r.status})`); return r.json(); }),
+        authFetch('/api/messages').then(async r => { if (!r.ok) throw Error(`Dashboard request failed (${r.status})`); return r.json(); }),
+        authFetch('/api/media').then(async r => { if (!r.ok) throw Error(`Dashboard request failed (${r.status})`); return r.json(); })
       ]);
 
       setStats(statsRes && !statsRes.error ? statsRes : {});
@@ -89,6 +90,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
       setMediaList(list(mediaRes));
     } catch (err) {
       console.error('Failed to load database data:', err);
+      alert('Could not refresh dashboard records. Please retry.');
     } finally {
       setLoading(false);
     }
@@ -105,12 +107,14 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
       });
+      if (!res.ok) throw Error((await res.json().catch(()=>({}))).error || `Request failed (${res.status}).`);
       if (res.ok) {
         setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
         authFetch('/api/stats').then(r => r.json()).then(s => !s.error && setStats(s));
       }
     } catch (err) {
       console.error('Failed to update order status:', err);
+      alert(err.message || 'Operation failed.');
     }
   };
 
@@ -118,12 +122,14 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
     if (!window.confirm(`Delete order ${orderId}?`)) return;
     try {
       const res = await authFetch(`/api/orders/${orderId}`, { method: 'DELETE' });
+      if (!res.ok) throw Error((await res.json().catch(()=>({}))).error || `Request failed (${res.status}).`);
       if (res.ok) {
         setOrders(prev => prev.filter(o => o.id !== orderId));
         authFetch('/api/stats').then(r => r.json()).then(s => !s.error && setStats(s));
       }
     } catch (err) {
       console.error('Failed to delete order:', err);
+      alert(err.message || 'Operation failed.');
     }
   };
 
@@ -134,12 +140,14 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
       });
+      if (!res.ok) throw Error((await res.json().catch(()=>({}))).error || `Request failed (${res.status}).`);
       if (res.ok) {
         setQuotes(prev => prev.map(q => q.id === quoteId ? { ...q, status: newStatus } : q));
         authFetch('/api/stats').then(r => r.json()).then(s => !s.error && setStats(s));
       }
     } catch (err) {
       console.error('Failed to update quote status:', err);
+      alert(err.message || 'Operation failed.');
     }
   };
 
@@ -158,13 +166,25 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         body: JSON.stringify({ price: numPrice, priceFormatted: formatted })
       });
 
+      if (!res.ok) throw Error((await res.json().catch(()=>({}))).error || `Request failed (${res.status}).`);
       if (res.ok) {
         setProducts(prev => prev.map(p => p.id === productId ? { ...p, price: numPrice, priceFormatted: formatted } : p));
         setEditingProductId(null);
       }
     } catch (err) {
       console.error('Failed to update product price:', err);
+      alert(err.message || 'Operation failed.');
     }
+  };
+
+  const toggleVisibility = async (p) => {
+    try {
+      const next = p.is_active ? 0 : 1;
+      const res = await authFetch(`/api/products/${p.id}`, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({is_active:next})});
+      if (!res.ok) throw Error((await res.json().catch(()=>({}))).error || 'Visibility update failed.');
+      setProducts(prev=>prev.map(x=>x.id===p.id?{...x,is_active:next}:x));
+      authFetch('/api/stats').then(r=>r.json()).then(s=>!s.error&&setStats(s)).catch(()=>{});
+    } catch(e){alert(e.message);}
   };
 
   // General File Upload Handler
@@ -194,11 +214,12 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
       // If a specific product was targeted, update its image in SQLite
       const prodId = targetProductId || activeUploadProductId;
       if (prodId) {
-        await authFetch(`/api/products/${prodId}/media`, {
+        const assignment = await authFetch(`/api/products/${prodId}/media`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ image: uploadData.url })
         });
+        if (!assignment.ok) throw Error((await assignment.json().catch(()=>({}))).error || 'Upload saved, but product assignment failed.');
 
         setProducts(prev => prev.map(p => p.id === prodId ? { ...p, image: uploadData.url } : p));
         setUploadNotice(`Media assigned to product successfully!`);
@@ -207,13 +228,13 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
       }
 
       // Refresh media list
-      const updatedMedia = await authFetch('/api/media').then(r => r.json());
+      const updatedMedia = await authFetch('/api/media').then(async r => {if(!r.ok)throw Error('Media was saved but the library could not refresh.');return r.json();});
       setMediaList(Array.isArray(updatedMedia) ? updatedMedia : []);
 
       setTimeout(() => setUploadNotice(''), 4000);
     } catch (err) {
       console.error('Error during upload:', err);
-      alert('Failed to upload file to backend server.');
+      alert(err.message || 'Failed to upload file to backend server.');
     } finally {
       setUploading(false);
       setActiveUploadProductId(null);
@@ -231,6 +252,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         body: JSON.stringify({ image: mediaUrl })
       });
 
+      if (!res.ok) throw Error((await res.json().catch(()=>({}))).error || `Request failed (${res.status}).`);
       if (res.ok) {
         setProducts(prev => prev.map(p => p.id === productId ? { ...p, image: mediaUrl } : p));
         setUploadNotice(`Assigned media to product successfully!`);
@@ -238,6 +260,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
       }
     } catch (err) {
       console.error('Failed to assign media:', err);
+      alert(err.message || 'Operation failed.');
     }
   };
 
@@ -245,18 +268,18 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
     if (!window.confirm(`Delete file ${filename}?`)) return;
     try {
       const res = await authFetch(`/api/media/${filename}`, { method: 'DELETE' });
+      if (!res.ok) throw Error((await res.json().catch(()=>({}))).error || `Request failed (${res.status}).`);
       if (res.ok) {
         setMediaList(prev => prev.filter(m => m.filename !== filename));
       }
     } catch (err) {
       console.error('Failed to delete media:', err);
+      alert(err.message || 'Operation failed.');
     }
   };
 
-  const handleCopyUrl = (url) => {
-    navigator.clipboard.writeText(window.location.origin + url);
-    setCopiedUrl(url);
-    setTimeout(() => setCopiedUrl(''), 2500);
+  const handleCopyUrl = async (url) => {
+    try {await navigator.clipboard.writeText(window.location.origin + url);setCopiedUrl(url);setTimeout(() => setCopiedUrl(''), 2500);} catch {alert('Clipboard unavailable. Please copy the media URL manually.');}
   };
 
   const filteredOrders = orders.filter(o => {
@@ -357,7 +380,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 min-h-[44px] px-3.5 bg-green-700 hover:bg-green-600 text-white font-display font-bold uppercase tracking-wider text-sm transition-colors"
             >
-              <MessageSquare className="w-4 h-4 fill-current" aria-hidden="true" />
+              <WhatsAppIcon className="w-4 h-4 fill-current" aria-hidden="true" />
               <span>WhatsApp</span>
             </a>
           </div>
@@ -391,7 +414,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
 
           <div className={`${plate} border-l-4 border-l-royal-600 p-4 sm:p-5 flex items-start justify-between gap-2`}>
             <div className="min-w-0">
-              <span className={stencilLabel}>Recorded Revenue</span>
+              <span className={stencilLabel}>Recorded Order Value (excl. cancelled)</span>
               <div className="font-display font-extrabold text-[1.65rem] sm:text-4xl leading-none text-navy-900 mt-2 break-words">
                 {formatUGX(stats.totalRevenue)}
               </div>
@@ -689,7 +712,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                         rel="noopener noreferrer"
                         className="text-sm font-bold text-green-800 hover:text-green-700 inline-flex items-center gap-1.5 min-h-[44px]"
                       >
-                        <MessageSquare className="w-4 h-4 fill-current" aria-hidden="true" />
+                        <WhatsAppIcon className="w-4 h-4 fill-current" aria-hidden="true" />
                         <span>Reply on WhatsApp</span>
                       </a>
                     </div>
@@ -751,6 +774,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
                     {/* Actions: Edit Price & Upload Photo/Video */}
                     <div className="flex flex-wrap items-center gap-3 xl:justify-end">
 
+                      <button type="button" onClick={()=>toggleVisibility(p)} className="min-h-[44px] px-4 border-2 border-slate-300 text-sm font-bold" aria-label={`${p.is_active?'Hide':'Publish'} ${p.name}`}>{p.is_active?'Hide product':'Publish product'}</button>
                       {/* Upload Photo/Video Button */}
                       <button
                         onClick={() => {

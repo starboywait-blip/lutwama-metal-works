@@ -1,5 +1,6 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { getWhatsAppInquiryUrl, OFFICIAL_PHONE } from '../utils/whatsapp';
 
 export default function FloatingWhatsApp() {
@@ -35,8 +36,8 @@ export default function FloatingWhatsApp() {
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
           <div className="flex items-center gap-2 font-display font-bold uppercase tracking-wide text-base mb-1">
-            <span className="w-2 h-2 bg-green-400 animate-pulse" aria-hidden="true"></span>
-            <span>Online Fabricator</span>
+            <span className="w-2 h-2 bg-green-400" aria-hidden="true"></span>
+            <span>Chat with our workshop</span>
           </div>
           <p className="text-[13px] text-slate-300 leading-snug">
             Need immediate sizing or price for a gate or roof truss? Chat with us directly!
@@ -52,7 +53,7 @@ export default function FloatingWhatsApp() {
         className="pointer-events-auto group inline-flex items-center justify-center gap-2.5 min-w-[52px] min-h-[52px] bg-[#0F7A3F] hover:bg-[#0B6B37] text-white font-display font-bold uppercase tracking-wider text-[15px] px-3.5 sm:px-5 border-2 border-white shadow-[4px_4px_0_0_#0C0E11] transition-all hover:-translate-y-0.5 active:translate-y-0"
         aria-label="Chat with Lutwama Metal Works on WhatsApp"
       >
-        <MessageSquare className="w-6 h-6 fill-current" aria-hidden="true" />
+        <WhatsAppIcon className="w-6 h-6 fill-current" aria-hidden="true" />
         <span className="hidden sm:inline">
           WhatsApp: {OFFICIAL_PHONE}
         </span>

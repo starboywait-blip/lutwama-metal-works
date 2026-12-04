@@ -1,5 +1,6 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import React from 'react';
-import { MapPin, Phone, Clock, MessageSquare } from 'lucide-react';
+import { MapPin, Phone, Clock } from 'lucide-react';
 import { OFFICIAL_PHONE, OFFICIAL_PHONE_RAW, getWhatsAppInquiryUrl } from '../utils/whatsapp';
 
 export default function TopInfoBar() {
@@ -40,7 +41,7 @@ export default function TopInfoBar() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 min-h-[28px] text-green-400 hover:text-green-300 transition-colors"
           >
-            <MessageSquare className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+            <WhatsAppIcon className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
             <span>WhatsApp Us</span>
           </a>
         </div>

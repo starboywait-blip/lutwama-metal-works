@@ -1,8 +1,9 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import React, { useState } from 'react';
 import { 
   X, 
   ShoppingCart, 
-  MessageSquare, 
+
   ShieldCheck, 
   Ruler, 
   Layers, 
@@ -17,11 +18,10 @@ import { useCart } from '../context/CartContext';
 import { getProductWhatsAppUrl, OFFICIAL_PHONE } from '../utils/whatsapp';
 
 export default function ProductDetailModal({ product, isOpen, onClose, onRequestQuote }) {
-  if (!isOpen || !product) return null;
-
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [addedNotice, setAddedNotice] = useState(false);
+  if (!isOpen || !product) return null;
 
   const handleAddToCart = () => {
     addToCart(product, quantity);
@@ -67,7 +67,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
             
             {/* Image display */}
             <div className="rounded-none overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">
-              <ProductImage
+              <ProductImage eager
                 src={product.image}
                 alt={product.name}
                 fallbackIcon={product.fallbackIcon}
@@ -147,7 +147,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
                       onClick={handleWhatsApp}
                       className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-none transition-colors shadow-industrial"
                     >
-                      <MessageSquare className="w-4 h-4 fill-current" />
+                      <WhatsAppIcon className="w-4 h-4 fill-current" />
                       <span>WhatsApp Order</span>
                     </button>
                   </div>
@@ -167,7 +167,7 @@ export default function ProductDetailModal({ product, isOpen, onClose, onRequest
                     onClick={handleWhatsApp}
                     className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold text-sm py-3 px-4 rounded-none transition-colors shadow-industrial"
                   >
-                    <MessageSquare className="w-4 h-4 fill-current" />
+                    <WhatsAppIcon className="w-4 h-4 fill-current" />
                     <span>Inquire Structure via WhatsApp</span>
                   </button>
                 </div>

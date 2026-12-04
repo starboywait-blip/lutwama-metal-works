@@ -8,14 +8,34 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import db from './db.js';
-import { hashPassword, verifyPassword, signToken, requireAdmin, anonymize } from './auth.js';
-import { notify, describeChannels } from './notify.js';
+import { hashPassword, verifyPassword, signToken, verifyToken, anonymize } from './auth.js';
+import { notify, describeChannels, startNotifications, queueCounts } from './notify.js';
+import { publicPage, siteOrigin, sitemap, robots, publicProduct } from './seo.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' || process.env.RENDER ? '0.0.0.0' : '127.0.0.1');
+const versionOf = password => crypto.createHash('sha256').update(password).digest('hex');
+function audit(req,action,target) {
+  db.prepare('INSERT INTO admin_audit(admin_id,action,target) VALUES(?,?,?)').run(req.admin.id,action,String(target));
+}
+function audited(req,action,target,fn) {
+  return db.transaction(()=> { const result=fn(); if(result.changes) audit(req,action,target); return result; })();
+}
+function requireAdmin(req, res, next) {
+  const token = (req.headers.authorization || '').startsWith('Bearer ') ? req.headers.authorization.slice(7) : '';
+  const claim = verifyToken(token);
+  if (!claim || !Number.isInteger(claim.sub) || typeof claim.sid !== 'string') return res.status(401).json({error:'Authentication required.'});
+  const user = db.prepare('SELECT id, username, password FROM admin_users WHERE id = ?').get(claim.sub);
+  const session = db.prepare('SELECT id FROM admin_sessions WHERE id = ? AND admin_id = ? AND expires_at > ?').get(claim.sid, claim.sub, Date.now());
+  if (!user || !session || claim.version !== versionOf(user.password)) return res.status(401).json({error:'Session expired. Sign in again.'});
+  req.admin = {id:user.id,username:user.username,sid:claim.sid};
+  res.setHeader('Cache-Control','no-store'); next();
+}
+
 
 /* ------------------------------------------------------------------ */
 /* Basic hardening                                                     */
@@ -30,7 +50,13 @@ if (process.env.TRUST_PROXY) {
   app.set('trust proxy', Number.isNaN(n) ? process.env.TRUST_PROXY : n);
 }
 
-app.use(helmet());
+app.use(helmet({referrerPolicy:{policy:'strict-origin-when-cross-origin'}}));
+app.use((req,res,next)=>{
+  const started=Date.now(), id=crypto.randomUUID();res.setHeader('X-Request-ID',id);
+  res.on('finish',()=>{if(res.statusCode>=500 || (process.env.REQUEST_LOG==='1' && req.path!=='/api/health'))console.log(JSON.stringify({event:'http',id,method:req.method,route:req.route?.path?.toString()||'unmatched',status:res.statusCode,ms:Date.now()-started}));});
+  if(req.path.startsWith('/api/'))res.setHeader('Cache-Control','no-store');
+  next();
+});
 
 // Only your own website(s) may call this API from a browser.
 // Set CORS_ORIGINS="https://yourdomain.com,https://www.yourdomain.com" in production.
@@ -91,7 +117,7 @@ const QUOTE_STATUSES = ['New', 'Contacted', 'Site Visit Scheduled', 'Quoted', 'D
 const FULFILLMENT_TYPES = ['pickup', 'delivery'];
 const PAYMENT_METHODS = ['MTN Mobile Money', 'Airtel Money', 'Bank Transfer', 'Cash on Pickup'];
 const DELIVERY_FEE_UGX = 50000; // must match the fee shown in the cart
-const PHONE_RE = /^[0-9+\-\s()]{7,20}$/;
+const PHONE_RE = /^(?=(?:\D*\d){7,15}\D*$)[0-9+\-\s()]{7,20}$/;
 
 /** Returns a trimmed string, or null if it is missing / the wrong type / too long. */
 function cleanStr(value, max, { required = false, fallback = '' } = {}) {
@@ -138,7 +164,7 @@ app.use(
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     next();
   },
-  express.static(uploadDir, { dotfiles: 'deny', index: false })
+  express.static(uploadDir, { dotfiles: 'deny', index: false, maxAge:'1d' })
 );
 
 // SVG is intentionally NOT allowed: SVG files can contain scripts.
@@ -206,7 +232,7 @@ function fileMatchesExtension(filePath, ext) {
 /* ------------------------------------------------------------------ */
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
+  try { db.prepare('SELECT 1').get(); fs.accessSync(uploadDir,fs.constants.R_OK|fs.constants.W_OK); res.json({status:'ok'}); } catch { res.status(503).json({status:'unavailable'}); }
 });
 
 /* ------------------------------------------------------------------ */
@@ -233,21 +259,26 @@ app.post('/api/admin/login', loginLimiter, (req, res) => {
 
     db.prepare("UPDATE admin_users SET last_login = datetime('now') WHERE id = ?").run(user.id);
 
+    const sid = crypto.randomUUID();
+    db.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?').run(Date.now());
+    db.prepare('INSERT INTO admin_sessions (id, admin_id, expires_at) VALUES (?, ?, ?)').run(sid,user.id,Date.now()+8*60*60*1000);
     res.json({
       success: true,
       user: { username: user.username, name: user.name, role: user.role },
-      token: signToken({ sub: user.id, username: user.username })
+      token: signToken({ sub: user.id, username: user.username, sid, version: versionOf(user.password) })
     });
   } catch (error) {
-    console.error('Login error:', error);
+    console.error(JSON.stringify({event:'login_error',code:error.code||'internal'}));
     res.status(500).json({ error: 'Internal server error during authentication.' });
   }
 });
 
+app.post('/api/admin/logout', requireAdmin, (req,res)=>{db.prepare('DELETE FROM admin_sessions WHERE id = ?').run(req.admin.sid); res.json({success:true});});
+
 app.post('/api/admin/change-password', requireAdmin, loginLimiter, (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body || {};
-    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+    if (typeof currentPassword !== 'string' || currentPassword.length > 200 || typeof newPassword !== 'string') {
       return res.status(400).json({ error: 'Current and new password are required.' });
     }
     if (newPassword.length < 10 || newPassword.length > 128) {
@@ -262,10 +293,10 @@ app.post('/api/admin/change-password', requireAdmin, loginLimiter, (req, res) =>
       return res.status(401).json({ error: 'Incorrect current password.' });
     }
 
-    db.prepare('UPDATE admin_users SET password = ? WHERE id = ?').run(hashPassword(newPassword), user.id);
+    audited(req,'password.change',user.id,()=>db.prepare('UPDATE admin_users SET password = ? WHERE id = ?').run(hashPassword(newPassword), user.id));
     res.json({ success: true, message: 'Password updated successfully.' });
   } catch (error) {
-    console.error('Change password error:', error);
+    console.error(JSON.stringify({event:'change_password_error',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to update password.' });
   }
 });
@@ -289,6 +320,7 @@ app.post('/api/upload', requireAdmin, (req, res, next) => {
         return res.status(400).json({ error: 'File contents do not match its type. Upload rejected.' });
       }
 
+      audit(req,'media.upload',req.file.filename);
       res.json({
         success: true,
         url: `/uploads/${req.file.filename}`,
@@ -300,7 +332,7 @@ app.post('/api/upload', requireAdmin, (req, res, next) => {
         message: 'Media uploaded successfully.'
       });
     } catch (error) {
-      console.error('Upload error:', error);
+      console.error(JSON.stringify({event:'upload_error',code:error.code||'internal'}));
       res.status(500).json({ error: 'File upload failed.' });
     }
   });
@@ -326,7 +358,7 @@ app.get('/api/media', requireAdmin, (req, res) => {
 
     res.json(media);
   } catch (error) {
-    console.error('Error fetching media:', error);
+    console.error(JSON.stringify({event:'error_fetching_media',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to list media files.' });
   }
 });
@@ -339,10 +371,13 @@ app.delete('/api/media/:filename', requireAdmin, (req, res) => {
     if (filename.startsWith('.') || !fs.existsSync(filePath)) {
       return res.status(404).json({ error: 'File not found.' });
     }
+    if (filename !== req.params.filename || !fs.statSync(filePath).isFile()) return res.status(404).end();
+    if (db.prepare('SELECT id FROM products WHERE image = ?').get(`/uploads/${filename}`)) return res.status(409).json({error:'Media is assigned to a product.'});
     fs.unlinkSync(filePath);
+    audit(req,'media.delete',filename);
     res.json({ success: true, message: `File ${filename} deleted successfully.` });
   } catch (error) {
-    console.error('Error deleting media:', error);
+    console.error(JSON.stringify({event:'error_deleting_media',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to delete file.' });
   }
 });
@@ -370,8 +405,9 @@ const visitLimiter = rateLimit({
 app.post('/api/visit', visitLimiter, (req, res) => {
   try {
     const ua = String(req.headers['user-agent'] || '');
-    const visitPath = cleanStr(req.body?.path, 200);
-    if (!ua || BOT_RE.test(ua) || visitPath === null || !visitPath.startsWith('/') || visitPath.startsWith('/admin')) {
+    const rawPath = cleanStr(req.body?.path, 200);
+    const visitPath = rawPath===null?null:rawPath.split(/[?#]/)[0];
+    if (!ua || BOT_RE.test(ua) || visitPath === null || !(visitPath==='/' || /^\/products\/[a-zA-Z0-9_-]+$/.test(visitPath))) {
       return res.status(204).end();
     }
 
@@ -396,7 +432,7 @@ app.post('/api/visit', visitLimiter, (req, res) => {
     );
     res.status(204).end();
   } catch (error) {
-    console.error('Visit log error:', error);
+    console.error(JSON.stringify({event:'visit_log_error',code:error.code||'internal'}));
     res.status(204).end(); // never bother the visitor
   }
 });
@@ -432,7 +468,7 @@ app.get('/api/admin/visits', requireAdmin, (req, res) => {
         .map((r) => ({ name: r.name, count: Number(r.count) }))
     });
   } catch (error) {
-    console.error('Error fetching visits:', error);
+    console.error(JSON.stringify({event:'error_fetching_visits',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to retrieve visitor statistics' });
   }
 });
@@ -443,7 +479,7 @@ app.get('/api/admin/visits', requireAdmin, (req, res) => {
 
 app.get('/api/stats', requireAdmin, (req, res) => {
   try {
-    const totalOrdersRow = db.prepare('SELECT COUNT(*) as count, SUM(total_amount) as totalRevenue FROM orders').get();
+    const totalOrdersRow = db.prepare("SELECT COUNT(*) as count, SUM(CASE WHEN status != 'Cancelled' THEN total_amount ELSE 0 END) as totalRevenue FROM orders").get();
     const activeOrdersRow = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status != 'Completed' AND status != 'Cancelled'").get();
     const pendingQuotesRow = db.prepare("SELECT COUNT(*) as count FROM quotes WHERE status = 'New' OR status = 'Site Visit Scheduled'").get();
     const unreadMessagesRow = db.prepare("SELECT COUNT(*) as count FROM messages WHERE status = 'Unread'").get();
@@ -458,7 +494,7 @@ app.get('/api/stats', requireAdmin, (req, res) => {
       totalProducts: totalProductsRow.count || 0
     });
   } catch (error) {
-    console.error('Error fetching stats:', error);
+    console.error(JSON.stringify({event:'error_fetching_stats',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to retrieve stats' });
   }
 });
@@ -483,13 +519,30 @@ app.get('/api/products', (req, res) => {
     }));
     res.json(products);
   } catch (error) {
-    console.error('Error fetching products:', error);
+    console.error(JSON.stringify({event:'error_fetching_products',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to retrieve products' });
   }
 });
 
+app.get('/api/admin/operations',requireAdmin,(req,res)=>res.json({notifications:queueCounts(),migrations:db.prepare('SELECT version FROM schema_migrations ORDER BY version').all().map(r=>r.version),persistentPathConfigured:Boolean(process.env.DATA_DIR)}));
+app.get('/api/admin/orders/:id/history',requireAdmin,(req,res)=>res.json(db.prepare('SELECT status,admin_id,created_at FROM order_status_history WHERE order_id=? ORDER BY id').all(req.params.id)));
+app.post('/api/admin/notifications/:id/retry',requireAdmin,(req,res)=>{const result=audited(req,'notification.retry',req.params.id,()=>db.prepare("UPDATE notification_jobs SET state='pending',attempts=0,next_at=?,finished_at=NULL WHERE id=? AND state='failed'").run(Date.now(),req.params.id));res.status(result.changes?200:404).json({success:Boolean(result.changes)});});
+app.get('/api/admin/notifications',requireAdmin,(req,res)=>res.json(db.prepare('SELECT id,kind,reference,channel,state,attempts,next_at FROM notification_jobs WHERE state!=\'sent\' ORDER BY id DESC LIMIT 200').all()));
+app.get('/api/admin/audit', requireAdmin, (req,res)=>{res.json(db.prepare('SELECT id,admin_id,action,target,created_at FROM admin_audit ORDER BY id DESC LIMIT 200').all());});
+app.get('/api/admin/products', requireAdmin, (req,res)=> {
+  const rows = db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
+  res.json(rows.map(r=>({...r,isQuoteBased:Boolean(r.is_quote_based),priceFormatted:r.price_formatted,materialGauge:r.material_gauge,fallbackIcon:r.fallback_icon,shortDescription:r.short_description,fullDescription:r.full_description,specifications:safeJsonParse(r.specifications,[])})));
+});
+
 // Images must be one of our own files, never an arbitrary external URL.
 const IMAGE_PATH_RE = /^\/(uploads|images\/products)\/[A-Za-z0-9._-]{1,200}$/;
+function imageExists(value) {
+  if (typeof value !== 'string' || !IMAGE_PATH_RE.test(value)) return false;
+  const base = path.basename(value);
+  if (base.startsWith('.') || !ALLOWED_EXTS.includes(path.extname(base).toLowerCase())) return false;
+  const file = path.join(value.startsWith('/uploads/') ? uploadDir : path.resolve(__dirname,'../public/images/products'),base);
+  try { return fs.statSync(file).isFile(); } catch { return false; }
+}
 
 app.put('/api/products/:id', requireAdmin, (req, res) => {
   try {
@@ -502,7 +555,7 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
     if (is_active !== undefined && ![0, 1].includes(is_active)) {
       return res.status(400).json({ error: 'is_active must be 0 or 1.' });
     }
-    if (image !== undefined && !(typeof image === 'string' && IMAGE_PATH_RE.test(image))) {
+    if (image !== undefined && !imageExists(image)) {
       return res.status(400).json({ error: 'Image must be a file in /uploads or /images/products.' });
     }
     const pf = priceFormatted === undefined ? undefined : cleanStr(priceFormatted, 100, { required: true });
@@ -512,7 +565,7 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
       return res.status(400).json({ error: 'Invalid text field.' });
     }
 
-    const result = db
+    const result = audited(req,'product.update',id,()=>db
       .prepare(`
         UPDATE products SET
           price = COALESCE(?, price),
@@ -523,14 +576,14 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
           is_active = COALESCE(?, is_active)
         WHERE id = ?
       `)
-      .run(price, pf, nm, mg, image, is_active, id);
+      .run(price, pf, nm, mg, image, is_active, id));
 
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Product not found.' });
     }
     res.json({ success: true, message: `Product ${id} updated in database.` });
   } catch (error) {
-    console.error('Error updating product:', error);
+    console.error(JSON.stringify({event:'error_updating_product',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to update product' });
   }
 });
@@ -540,17 +593,17 @@ app.patch('/api/products/:id/media', requireAdmin, (req, res) => {
     const { id } = req.params;
     const { image } = req.body || {};
 
-    if (typeof image !== 'string' || !IMAGE_PATH_RE.test(image)) {
+    if (!imageExists(image)) {
       return res.status(400).json({ error: 'Image must be a file in /uploads or /images/products.' });
     }
 
-    const result = db.prepare('UPDATE products SET image = ? WHERE id = ?').run(image, id);
+    const result = audited(req,'product.media',id,()=>db.prepare('UPDATE products SET image = ? WHERE id = ?').run(image, id));
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Product not found.' });
     }
     res.json({ success: true, message: `Product ${id} media updated.` });
   } catch (error) {
-    console.error('Error updating product media:', error);
+    console.error(JSON.stringify({event:'error_updating_product_media',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to update product media in database.' });
   }
 });
@@ -564,7 +617,7 @@ app.get('/api/orders', requireAdmin, (req, res) => {
     const rows = db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all();
     res.json(rows.map((r) => ({ ...r, items: safeJsonParse(r.items || '[]', []) })));
   } catch (error) {
-    console.error('Error fetching orders:', error);
+    console.error(JSON.stringify({event:'error_fetching_orders',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to retrieve orders' });
   }
 });
@@ -594,6 +647,7 @@ app.post('/api/orders', publicFormLimiter, (req, res) => {
     if (!FULFILLMENT_TYPES.includes(fulfillment_type)) {
       return res.status(400).json({ error: 'Invalid fulfillment type.' });
     }
+    if (fulfillment_type === 'delivery' && !delivery_address) return res.status(400).json({error:'Delivery address is required.'});
     if (!PAYMENT_METHODS.includes(payment_method)) {
       return res.status(400).json({ error: 'Invalid payment method.' });
     }
@@ -602,6 +656,16 @@ app.post('/api/orders', publicFormLimiter, (req, res) => {
       return res.status(400).json({ error: 'Your cart must contain between 1 and 50 items.' });
     }
 
+    const key = body.request_id;
+    if (typeof key !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) return res.status(400).json({error:'A valid order request ID is required. Refresh the website.'});
+    const fingerprint = crypto.createHash('sha256').update(JSON.stringify({customer_name,customer_phone,delivery_address,notes,fulfillment_type,payment_method,items:body.items.map(i=>({id:i?.id,quantity:i?.quantity}))})).digest('hex');
+    if(db.prepare('SELECT 1 FROM deleted_order_requests WHERE request_id=?').get(key)) return res.status(410).json({error:'This order reference was removed. Contact the workshop before submitting again.'});
+    const prior = db.prepare('SELECT id, subtotal, delivery_fee, total_amount, items, request_hash FROM orders WHERE request_id = ?').get(key);
+    if (prior) {
+      if (prior.request_hash !== fingerprint) return res.status(409).json({error:'Request ID was used with different order details.'});
+      return res.json({success:true,orderId:prior.id,subtotal:prior.subtotal,deliveryFee:prior.delivery_fee,total:prior.total_amount,items:safeJsonParse(prior.items,[])});
+    }
+    if (new Set(body.items.map(i=>i?.id)).size !== body.items.length) return res.status(400).json({error:'Duplicate product lines.'});
     const getProduct = db.prepare('SELECT id, name, price, is_quote_based FROM products WHERE id = ? AND is_active = 1');
     const lines = [];
     let subtotal = 0;
@@ -629,11 +693,11 @@ app.post('/api/orders', publicFormLimiter, (req, res) => {
       INSERT INTO orders (
         id, customer_name, customer_phone, delivery_address,
         fulfillment_type, payment_method, subtotal, delivery_fee,
-        total_amount, status, notes, items, created_at
+        total_amount, status, notes, items, created_at, request_id, request_hash
       ) VALUES (
         @id, @customer_name, @customer_phone, @delivery_address,
         @fulfillment_type, @payment_method, @subtotal, @delivery_fee,
-        @total_amount, 'Pending', @notes, @items, datetime('now')
+        @total_amount, 'Pending', @notes, @items, datetime('now'), @request_id, @request_hash
       )
     `);
 
@@ -641,6 +705,7 @@ app.post('/api/orders', publicFormLimiter, (req, res) => {
     for (let attempt = 0; attempt < 5; attempt++) {
       id = newId('LMW');
       try {
+        db.transaction(()=>{
         insert.run({
           id,
           customer_name,
@@ -652,27 +717,16 @@ app.post('/api/orders', publicFormLimiter, (req, res) => {
           delivery_fee,
           total_amount,
           notes,
-          items: JSON.stringify(lines)
+          items: JSON.stringify(lines), request_id:key, request_hash:fingerprint
         });
-        notify(`New order ${id} - UGX ${total_amount.toLocaleString('en-US')}`, [
-          `Order: ${id}`,
-          `Customer: ${customer_name}`,
-          `Phone: ${customer_phone}`,
-          `Fulfilment: ${fulfillment_type}${delivery_address ? ' - ' + delivery_address : ''}`,
-          `Payment: ${payment_method}`,
-          '',
-          ...lines.map((l) => `- ${l.quantity} x ${l.name} (UGX ${l.price.toLocaleString('en-US')})`),
-          '',
-          `Delivery fee: UGX ${delivery_fee.toLocaleString('en-US')}`,
-          `Total: UGX ${total_amount.toLocaleString('en-US')}`,
-          ...(notes ? ['', `Notes: ${notes}`] : [])
-        ]);
+          notify('order',id);
+        })();
         return res.status(201).json({
           success: true,
           orderId: id,
           subtotal,
           deliveryFee: delivery_fee,
-          total: total_amount,
+          total: total_amount, items:lines,
           message: 'Order saved successfully.'
         });
       } catch (e) {
@@ -681,7 +735,7 @@ app.post('/api/orders', publicFormLimiter, (req, res) => {
     }
     throw new Error('Could not generate a unique order ID');
   } catch (error) {
-    console.error('Error creating order:', error);
+    console.error(JSON.stringify({event:'error_creating_order',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to save order to database' });
   }
 });
@@ -695,13 +749,13 @@ app.patch('/api/orders/:id/status', requireAdmin, (req, res) => {
       return res.status(400).json({ error: 'Invalid status.' });
     }
 
-    const result = db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, id);
+    const result = audited(req,'order.status',id,()=>{const previous=db.prepare('SELECT status FROM orders WHERE id=?').get(id);const result=db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status,id);if(result.changes && previous.status!==status)db.prepare('INSERT INTO order_status_history(order_id,status,admin_id) VALUES(?,?,?)').run(id,status,req.admin.id);return result;});
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Order not found' });
     }
     res.json({ success: true, message: `Order ${id} status updated to ${status}.` });
   } catch (error) {
-    console.error('Error updating order status:', error);
+    console.error(JSON.stringify({event:'error_updating_order_status',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to update order status' });
   }
 });
@@ -709,13 +763,13 @@ app.patch('/api/orders/:id/status', requireAdmin, (req, res) => {
 app.delete('/api/orders/:id', requireAdmin, (req, res) => {
   try {
     const { id } = req.params;
-    const result = db.prepare('DELETE FROM orders WHERE id = ?').run(id);
+    const result = audited(req,'order.delete',id,()=>db.prepare('DELETE FROM orders WHERE id = ?').run(id));
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Order not found' });
     }
     res.json({ success: true, message: `Order ${id} deleted.` });
   } catch (error) {
-    console.error('Error deleting order:', error);
+    console.error(JSON.stringify({event:'error_deleting_order',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to delete order' });
   }
 });
@@ -728,7 +782,7 @@ app.get('/api/quotes', requireAdmin, (req, res) => {
   try {
     res.json(db.prepare('SELECT * FROM quotes ORDER BY created_at DESC').all());
   } catch (error) {
-    console.error('Error fetching quotes:', error);
+    console.error(JSON.stringify({event:'error_fetching_quotes',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to retrieve quotes' });
   }
 });
@@ -774,18 +828,7 @@ app.post('/api/quotes', publicFormLimiter, (req, res) => {
     for (let attempt = 0; attempt < 5; attempt++) {
       const id = newId('QTE');
       try {
-        insert.run({ id, ...fields });
-        notify(`New quote request ${id}`, [
-          `Quote: ${id}`,
-          `Customer: ${fields.customer_name}`,
-          `Phone: ${fields.customer_phone}`,
-          `Project: ${fields.project_type}`,
-          `Metal: ${fields.metal_type}`,
-          `Size: ${fields.dimensions}`,
-          `Finish: ${fields.finish}`,
-          `Location: ${fields.location}`,
-          ...(fields.notes ? [`Notes: ${fields.notes}`] : [])
-        ]);
+        db.transaction(()=>{insert.run({ id, ...fields }); notify('quote',id);})();
         return res.status(201).json({
           success: true,
           quoteId: id,
@@ -797,7 +840,7 @@ app.post('/api/quotes', publicFormLimiter, (req, res) => {
     }
     throw new Error('Could not generate a unique quote ID');
   } catch (error) {
-    console.error('Error creating quote:', error);
+    console.error(JSON.stringify({event:'error_creating_quote',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to save quote request' });
   }
 });
@@ -811,13 +854,13 @@ app.patch('/api/quotes/:id/status', requireAdmin, (req, res) => {
       return res.status(400).json({ error: 'Invalid status.' });
     }
 
-    const result = db.prepare('UPDATE quotes SET status = ? WHERE id = ?').run(status, id);
+    const result = audited(req,'quote.status',id,()=>db.prepare('UPDATE quotes SET status = ? WHERE id = ?').run(status, id));
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Quote not found' });
     }
     res.json({ success: true, message: `Quote ${id} updated to ${status}.` });
   } catch (error) {
-    console.error('Error updating quote status:', error);
+    console.error(JSON.stringify({event:'error_updating_quote_status',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to update quote status' });
   }
 });
@@ -830,7 +873,7 @@ app.get('/api/messages', requireAdmin, (req, res) => {
   try {
     res.json(db.prepare('SELECT * FROM messages ORDER BY created_at DESC').all());
   } catch (error) {
-    console.error('Error fetching messages:', error);
+    console.error(JSON.stringify({event:'error_fetching_messages',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to retrieve messages' });
   }
 });
@@ -850,6 +893,7 @@ app.post('/api/messages', publicFormLimiter, (req, res) => {
       return res.status(400).json({ error: 'Please check your phone number and details.' });
     }
 
+    const info = db.transaction(()=>{
     const info = db
       .prepare(`
         INSERT INTO messages (name, phone, service, message, status, created_at)
@@ -857,20 +901,15 @@ app.post('/api/messages', publicFormLimiter, (req, res) => {
       `)
       .run(name, phone, service, message);
 
-    notify(`New message from ${name.slice(0, 60)}`, [
-      `From: ${name}`,
-      `Phone: ${phone}`,
-      `About: ${service}`,
-      '',
-      message
-    ]);
+      notify('enquiry',Number(info.lastInsertRowid)); return info;
+    })();
     res.status(201).json({
       success: true,
       messageId: Number(info.lastInsertRowid),
       message: 'Message stored in database.'
     });
   } catch (error) {
-    console.error('Error saving message:', error);
+    console.error(JSON.stringify({event:'error_saving_message',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to save message' });
   }
 });
@@ -879,6 +918,7 @@ app.post('/api/messages', publicFormLimiter, (req, res) => {
 /* Error handling                                                      */
 /* ------------------------------------------------------------------ */
 
+app.get('/api/public-product/:id',(req,res)=>{const row=publicProduct(req.params.id);if(!row)return res.status(404).json({error:'Product not found.'});res.json(row);});
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found.' });
 });
@@ -888,15 +928,20 @@ app.use('/api', (req, res) => {
 /* ------------------------------------------------------------------ */
 
 const distDir = path.resolve(__dirname, '../dist');
+app.get('/robots.txt',(req,res)=>res.type('text/plain').send(robots()));
+app.get('/sitemap.xml',(req,res)=>siteOrigin()?res.type('application/xml').send(sitemap()):res.status(503).type('text/plain').send('PUBLIC_SITE_URL is not configured.'));
+// Missing uploads must never return the SPA or a stale copy in dist.
+app.use('/uploads',(req,res)=>res.status(404).end());
 if (fs.existsSync(path.join(distDir, 'index.html'))) {
-  app.use(express.static(distDir, { index: false, maxAge: '1h' }));
-  // Any other page address returns the single-page app.
-  app.get(/^\/(?!api\/|uploads\/).*/, (req, res) => {
-    // A missing file (e.g. an image) must be a real 404, not the home page.
+  const template=fs.readFileSync(path.join(distDir,'index.html'),'utf8');
+  app.use('/assets',express.static(path.join(distDir,'assets'),{immutable:true,maxAge:'1y',fallthrough:false}));
+  app.use(express.static(distDir,{index:false,maxAge:'1h'}));
+  app.get('*',(req,res)=>{
     if (/\.[a-z0-9]{1,8}$/i.test(req.path)) return res.status(404).end();
-    // Keep the private admin address out of search engines.
-    if (req.path.replace(/\/+$/, '') === '/admin') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.sendFile(path.join(distDir, 'index.html'));
+    const page=publicPage(template,req.path);
+    res.setHeader('Cache-Control','no-cache');
+    if(page.status!==200 || page.private)res.setHeader('X-Robots-Tag','noindex, nofollow');
+    res.status(page.status).type('html').send(page.html);
   });
   console.log('Serving website from dist/');
 }
@@ -916,11 +961,14 @@ app.use((err, req, res, next) => {
   if (err?.message && /^(Supported file types|Only image and video)/.test(err.message)) {
     return res.status(400).json({ error: err.message });
   }
-  console.error('Unhandled error:', err);
+  if(err.status===404)return res.status(404).end();
+  console.error(JSON.stringify({event:'unhandled_error',code:err.code||'internal'}));
   res.status(500).json({ error: 'Something went wrong.' });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, HOST, () => {
   console.log(`Lutwama Metal Works Backend API running at http://localhost:${PORT}`);
   console.log(`Order alerts: ${describeChannels()}`);
+  if ((process.env.RENDER||process.env.NODE_ENV==='production') && !process.env.DATA_DIR) console.warn('Production persistence not configured: confirm DATA_DIR before deployment.');
+  startNotifications();
 });
