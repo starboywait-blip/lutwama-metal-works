@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "set-password": "node scripts/set-password.js",
     "start": "node server/index.js",
-    "test": "node --test scripts/functional-regression.test.js scripts/stage2-core.test.js",
+    "test": "node --test scripts/functional-regression.test.js scripts/stage2-core.test.js scripts/content-features.test.js",
     "backup": "node scripts/backup-local.js",
     "check:site": "node scripts/check-site.js",
     "privacy:cleanup": "node scripts/privacy-cleanup.js"

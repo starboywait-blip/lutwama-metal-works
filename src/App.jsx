@@ -3,6 +3,7 @@ import { CartProvider } from './context/CartContext';
 import TopInfoBar from './components/TopInfoBar';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import FeaturedShowcase from './components/FeaturedShowcase';
 import TrustBadges from './components/TrustBadges';
 import Catalog from './components/Catalog';
 import ProductDetailModal from './components/ProductDetailModal';
@@ -151,6 +152,7 @@ export default function App() {
         <main id="main" className="flex-1">
           {routeError && <div role="alert" className="bg-white p-4 text-center">{routeError} <button className="underline" onClick={()=>setRouteRetry(n=>n+1)}>Retry</button> <a className="underline" href="/">Return to catalogue</a></div>}
           <Hero />
+          <FeaturedShowcase onViewDetails={handleViewDetails} />
           <TrustBadges />
           <Catalog 
             onViewDetails={handleViewDetails} 

@@ -145,10 +145,10 @@ export default function QuoteBuilder({ preselectedProduct }) {
         </div>
 
         {/* Builder Container */}
-        <div className="bg-white border border-slate-300 shadow-plate grid grid-cols-1 lg:grid-cols-12">
+        <div className="bg-white border border-slate-300 shadow-plate grid grid-cols-1">
 
           {/* Left Form (7 cols) */}
-          <div className="lg:col-span-7 p-5 sm:p-10 space-y-9">
+          <div className="p-5 sm:p-10 space-y-9">
 
             {/* Step 1: Project Type */}
             <div>
@@ -340,91 +340,6 @@ export default function QuoteBuilder({ preselectedProduct }) {
                 </div>
               </div>
             )}
-
-          </div>
-
-          {/* Right Live Estimate Summary (5 cols) */}
-          <div className="lg:col-span-5 bg-navy-900 steel-dark text-white flex flex-col justify-between border-t-4 lg:border-t-0 lg:border-l-4 border-royal-600">
-            <div className="p-5 sm:p-10">
-              <div className="flex items-center justify-between border-b border-navy-600 pb-5 mb-6">
-                <div>
-                  <span className="stencil text-royal-400 font-medium">
-                    Live Calculation
-                  </span>
-                  <h3 className="text-3xl uppercase text-white leading-none mt-1">Fabrication Summary</h3>
-                </div>
-                <div className="w-11 h-11 border-2 border-royal-500 text-royal-400 flex items-center justify-center shrink-0" aria-hidden="true">
-                  <Wrench className="w-5 h-5" />
-                </div>
-              </div>
-
-              {/* Estimate plate */}
-              <div className="bg-navy-800 border border-navy-600 border-l-8 border-l-royal-500 p-5 mb-6">
-                <span className="stencil text-slate-300 block">Indicative Price Range (not a final quotation):</span>
-                <div className="font-display font-extrabold text-4xl sm:text-5xl text-royal-400 mt-1 leading-none">
-                  {currentProject?.baseEstimate || "Price subject to workshop review"}
-                </div>
-                <p className="text-sm text-slate-300 mt-3 leading-relaxed">
-                  Final quote verified by physical workshop CAD layout or on-site measurement along Kibuye, Entebbe Road, or Greater Kampala.
-                </p>
-              </div>
-
-              {/* Selected Specs List */}
-              <div className="text-sm text-slate-200 divide-y divide-navy-600 border-y border-navy-600">
-                <div className="py-3 flex justify-between gap-4">
-                  <span className="text-slate-400">Structure Type:</span>
-                  <span className="font-semibold text-white text-right">{projectType}</span>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <span className="text-slate-400 shrink-0">Material Standard:</span>
-                  <span className="font-semibold text-white text-right">{metalType}</span>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <span className="text-slate-400">Dimensions:</span>
-                  <span className="font-semibold text-white text-right">{dimensions || "To be measured on-site"}</span>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <span className="text-slate-400 shrink-0">Primer & Finish:</span>
-                  <span className="font-semibold text-white text-right">{finish}</span>
-                </div>
-                <div className="py-3 flex justify-between gap-4">
-                  <span className="text-slate-400">Site Location:</span>
-                  <span className="font-semibold text-white text-right">{location || "Kampala / Wakiso"}</span>
-                </div>
-              </div>
-
-              {/* Guarantees Included */}
-              <div className="mt-7 space-y-3">
-                <div className="stencil text-slate-300">
-                  Included in Every Lutwama Quote:
-                </div>
-                <ul className="text-sm text-slate-200 space-y-2">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-royal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Free on-site consultation within Kampala</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-royal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Anti-rust zinc phosphate red oxide primer dip</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-royal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Ground-flush precision welds & structural warranty</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Direct Call Workshop */}
-            <div className="px-5 sm:px-10 py-5 border-t border-navy-600 bg-navy-950/60 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-slate-300">Questions? Call Workshop:</span>
-              <a
-                href={`tel:${OFFICIAL_PHONE_RAW}`}
-                className="font-display font-extrabold text-2xl tracking-wide text-royal-400 hover:text-white"
-              >
-                {OFFICIAL_PHONE}
-              </a>
-            </div>
 
           </div>
 

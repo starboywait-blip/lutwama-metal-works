@@ -1,162 +1,89 @@
-import React from 'react';
-import {
-  ArrowRight,
-  Calculator,
-  Wrench,
-  CheckCircle2,
-  MapPin,
-  Truck
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, Calculator, MapPin } from 'lucide-react';
 import { OFFICIAL_PHONE_RAW } from '../utils/whatsapp';
 
+const STATS = [
+  { value: '15+', label: 'Years in Kampala' },
+  { value: '1,200+', label: 'Projects built' },
+  { value: '100%', label: 'Heavy-gauge steel' }
+];
+
 export default function Hero() {
+  // One big photo behind the headline, chosen in the admin under "Home Photo".
+  const [photo, setPhoto] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/hero')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => { if (alive && d && typeof d.image === 'string') setPhoto(d.image); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   return (
-    <section id="home" className="relative bg-navy-900 steel-dark forge-glow text-white overflow-hidden">
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28 sm:pt-16 lg:pt-20 lg:pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+    <section id="home" className="relative bg-navy-950 steel-dark forge-glow text-white overflow-hidden">
+      {photo && (
+        <img
+          src={photo}
+          alt=""
+          aria-hidden="true"
+          fetchpriority="high"
+          onError={() => setPhoto(null)}
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      )}
+      {/* Darkening so the headline stays readable over any photo */}
+      <div className="absolute inset-0 bg-gradient-to-r from-navy-950/90 via-navy-950/60 to-navy-950/10" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent" aria-hidden="true" />
 
-          {/* Left Text Column */}
-          <div className="lg:col-span-7 space-y-7">
-
-            {/* Top Badge */}
-            <div className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 border-l-4 border-royal-500 bg-navy-800/90 pl-3 pr-4 py-2 stencil text-[11px] text-slate-200">
-              <MapPin className="w-3.5 h-3.5 text-royal-500 shrink-0" aria-hidden="true" />
-              <span>Kibuye–Entebbe Road, Kampala • Master Metal Fabricators</span>
-            </div>
-
-            {/* Headline */}
-            <h1 className="font-display font-black text-[3.1rem] sm:text-7xl lg:text-[5.4rem] xl:text-[6.2rem] leading-[0.9] tracking-tight text-white">
-              <span className="block">Heavy-Duty Precision</span>
-              <span className="block text-royal-500">Metal Fabrication</span>
-              <span className="block">Built to Last.</span>
-            </h1>
-
-            {/* Subtext */}
-            <p className="text-lg sm:text-xl text-slate-300 max-w-2xl leading-relaxed">
-              Engineered with thick-gauge structural mild steel, industrial anti-rust red oxide primer, and flawless weld finishes. From residential sliding gates and burglar-proof windows to factory roof trusses and commercial container modifications across Kampala and Wakiso.
-            </p>
-
-            {/* Trust Highlights */}
-            <ul className="flex flex-wrap gap-3 text-[13px] sm:text-sm font-semibold uppercase tracking-wide text-slate-100">
-              <li className="flex items-center gap-2 bg-navy-800/90 px-3 py-2 border border-navy-500">
-                <CheckCircle2 className="w-4 h-4 text-royal-500 shrink-0" aria-hidden="true" />
-                Anti-Rust Red Oxide Treatment
-              </li>
-              <li className="flex items-center gap-2 bg-navy-800/90 px-3 py-2 border border-navy-500">
-                <CheckCircle2 className="w-4 h-4 text-royal-500 shrink-0" aria-hidden="true" />
-                Heavy-Gauge Mild & Galv Steel
-              </li>
-              <li className="flex items-center gap-2 bg-navy-800/90 px-3 py-2 border border-navy-500">
-                <Truck className="w-4 h-4 text-royal-500 shrink-0" aria-hidden="true" />
-                On-Site Kampala Installation
-              </li>
-            </ul>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-1">
-              <a
-                href="#catalog"
-                className="btn-forge cut-corner-sm w-full sm:w-auto text-lg px-8 py-4"
-              >
-                <span>Explore Catalog</span>
-                <ArrowRight className="w-5 h-5" aria-hidden="true" />
-              </a>
-
-              <a
-                href="#quote-builder"
-                className="btn-steel w-full sm:w-auto text-lg px-8 py-4"
-              >
-                <Calculator className="w-5 h-5 text-royal-500" aria-hidden="true" />
-                <span>Get a Custom Quote</span>
-              </a>
-            </div>
-
-            {/* Direct Phone Assistance */}
-            <p className="text-sm text-slate-400 max-w-xl">
-              Need immediate site measurement in Kampala? Call master fabricator directly at{' '}
-              <a href={`tel:${OFFICIAL_PHONE_RAW}`} className="text-royal-400 font-bold underline underline-offset-4 hover:text-white">
-                0705 311 635
-              </a>
-            </p>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 lg:pt-16">
+        <div className="max-w-4xl">
+          <div className="inline-flex items-center gap-2 stencil text-[11px] font-bold text-slate-200">
+            <MapPin className="w-3.5 h-3.5 text-royal-500 shrink-0" aria-hidden="true" />
+            <span>Kibuye–Entebbe Road, Kampala • Master Metal Fabricators</span>
           </div>
 
-          {/* Right Feature Plate */}
-          <div className="lg:col-span-5">
-            <div className="relative cut-corner bg-navy-800 steel-panel shadow-2xl">
-              <div className="h-1.5 bg-royal-600" aria-hidden="true" />
+          <h1 className="mt-4 font-display font-black text-[2.6rem] sm:text-6xl lg:text-[4.6rem] leading-[0.95] text-white [text-shadow:0_2px_24px_rgba(0,0,0,.6)]">
+            Heavy-Duty Metalwork <span className="text-royal-500">You Can Count On,</span> Weld to Finish.
+          </h1>
 
-              <div className="p-6 sm:p-8 space-y-6">
-                <div className="flex items-start justify-between gap-4 border-b border-navy-500 pb-5">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 shrink-0 border border-royal-500/60 bg-royal-600/15 flex items-center justify-center text-royal-500">
-                      <Wrench className="w-6 h-6 stroke-[2]" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h3 className="font-display font-extrabold uppercase tracking-wide text-2xl leading-none text-white">Workshop Capabilities</h3>
-                      <p className="mt-1.5 text-sm text-slate-300">Kibuye–Entebbe Road Fabrication Yard</p>
-                    </div>
-                  </div>
-                  <span className="hidden sm:inline-block shrink-0 bg-royal-500 text-navy-900 stencil text-[10px] font-medium px-2 py-1">
-                    Kampala Trusted
-                  </span>
-                </div>
+          <p className="mt-5 text-lg sm:text-xl font-medium text-slate-100 max-w-2xl leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,.7)]">
+            Gates, security doors, burglar proofing, furniture and roof trusses, made from thick-gauge steel, welded solid
+            and primed against rust in our Kibuye workshop.
+          </p>
 
-                {/* Capability Matrix */}
-                <div className="grid grid-cols-2 gap-px bg-navy-500 border border-navy-500">
-                  <div className="p-4 bg-navy-800">
-                    <p className="stencil text-[10px] text-slate-400">Standard Production</p>
-                    <p className="font-display font-extrabold uppercase text-xl leading-tight text-white mt-1">Gates & Doors</p>
-                    <p className="text-sm font-semibold text-royal-400 mt-1.5">From UGX 950,000</p>
-                  </div>
-                  <div className="p-4 bg-navy-800">
-                    <p className="stencil text-[10px] text-slate-400">Security Bars</p>
-                    <p className="font-display font-extrabold uppercase text-xl leading-tight text-white mt-1">Burglar Proofing</p>
-                    <p className="text-sm font-semibold text-royal-400 mt-1.5">From UGX 280,000</p>
-                  </div>
-                  <div className="p-4 bg-navy-800">
-                    <p className="stencil text-[10px] text-slate-400">Structural Trusses</p>
-                    <p className="font-display font-extrabold uppercase text-xl leading-tight text-white mt-1">High-Span Roofs</p>
-                    <p className="text-sm font-semibold text-royal-400 mt-1.5">AWS Certified Welds</p>
-                  </div>
-                  <div className="p-4 bg-navy-800">
-                    <p className="stencil text-[10px] text-slate-400">Containers</p>
-                    <p className="font-display font-extrabold uppercase text-xl leading-tight text-white mt-1">Office & Stalls</p>
-                    <p className="text-sm font-semibold text-royal-400 mt-1.5">20ft / 40ft Modified</p>
-                  </div>
-                </div>
-
-                {/* Trust Metrics */}
-                <div className="grid grid-cols-3 divide-x divide-navy-500 border border-navy-500 bg-navy-900 text-center">
-                  <div className="px-2 py-4">
-                    <div className="font-display font-black text-4xl sm:text-5xl leading-none text-white">15+</div>
-                    <div className="stencil text-[10px] text-slate-400 mt-2">Years In Kampala</div>
-                  </div>
-                  <div className="px-2 py-4">
-                    <div className="font-display font-black text-4xl sm:text-5xl leading-none text-royal-500">1,200+</div>
-                    <div className="stencil text-[10px] text-slate-400 mt-2">Projects Built</div>
-                  </div>
-                  <div className="px-2 py-4">
-                    <div className="font-display font-black text-4xl sm:text-5xl leading-none text-white">100%</div>
-                    <div className="stencil text-[10px] text-slate-400 mt-2">Heavy Steel</div>
-                  </div>
-                </div>
-
-                <a
-                  href="#quote-builder"
-                  className="group flex items-center justify-between gap-3 min-h-[44px] text-sm text-royal-400 hover:text-white font-semibold transition-colors"
-                >
-                  <span>Need custom site measurements? Try our Quote Calculator</span>
-                  <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <a href="#catalog" className="btn-forge cut-corner-sm text-lg px-8 py-4">
+              <span>Explore Catalog</span>
+              <ArrowRight className="w-5 h-5" aria-hidden="true" />
+            </a>
+            <a
+              href="#quote-builder"
+              className="inline-flex items-center gap-2 min-h-[44px] font-display font-extrabold uppercase tracking-wider text-lg text-white hover:text-royal-400 transition-colors"
+            >
+              <Calculator className="w-5 h-5 text-royal-500" aria-hidden="true" />
+              <span>Get a Custom Quote</span>
+            </a>
           </div>
 
+          <p className="mt-4 text-sm font-semibold text-slate-200">
+            Need a site measurement? Call the master fabricator on{' '}
+            <a href={`tel:${OFFICIAL_PHONE_RAW}`} className="text-royal-400 underline underline-offset-4 hover:text-white">0705 311 635</a>
+          </p>
         </div>
+
+        {/* Big numbers */}
+        <dl className="mt-9 sm:mt-12 grid grid-cols-3 gap-4 sm:gap-10 pb-8 sm:pb-10 border-t border-white/15 pt-6">
+          {STATS.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse">
+              <dt className="mt-2 text-xs sm:text-base font-semibold text-slate-200">{s.label}</dt>
+              <dd className="font-display font-black text-4xl sm:text-6xl lg:text-6xl leading-none text-white">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      {/* Hazard stripe along the bottom edge */}
-      <div className="hazard-thin absolute bottom-0 left-0 right-0" aria-hidden="true" />
+      <div className="hazard-thin" aria-hidden="true" />
     </section>
   );
 }

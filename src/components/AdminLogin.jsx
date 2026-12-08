@@ -86,8 +86,8 @@ export default function AdminLogin({ onLoginSuccess, onCancel }) {
             {/* Brand Header */}
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-royal-600 text-white flex items-center justify-center shrink-0 border border-royal-400/60">
-                  <Wrench className="w-7 h-7 stroke-[2.2]" aria-hidden="true" />
+                <div className="w-14 h-14 bg-white rounded-md overflow-hidden flex items-center justify-center shrink-0 border border-royal-400/60">
+                  <img src="/images/logo.jpg" alt="" width="89" height="94" className="w-full h-full object-contain" />
                 </div>
                 <div className="leading-none">
                   <div className="font-display font-extrabold uppercase text-2xl tracking-tight text-white">

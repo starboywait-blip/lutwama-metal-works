@@ -372,7 +372,10 @@ app.delete('/api/media/:filename', requireAdmin, (req, res) => {
       return res.status(404).json({ error: 'File not found.' });
     }
     if (filename !== req.params.filename || !fs.statSync(filePath).isFile()) return res.status(404).end();
-    if (db.prepare('SELECT id FROM products WHERE image = ?').get(`/uploads/${filename}`)) return res.status(409).json({error:'Media is assigned to a product.'});
+    const ref = `/uploads/${filename}`, quoted = `"${ref}"`;
+    if (db.prepare('SELECT id FROM products WHERE image = ? OR instr(COALESCE(images, \'\'), ?) > 0').get(ref, quoted)) return res.status(409).json({error:'Media is assigned to a product.'});
+    if (db.prepare('SELECT id FROM projects WHERE instr(images, ?) > 0').get(quoted)) return res.status(409).json({error:'Media is used by a Past Project.'});
+    if (db.prepare("SELECT 1 FROM settings WHERE key = 'hero_image' AND value = ?").get(ref)) return res.status(409).json({error:'Media is the home page photo.'});
     fs.unlinkSync(filePath);
     audit(req,'media.delete',filename);
     res.json({ success: true, message: `File ${filename} deleted successfully.` });
@@ -503,6 +506,13 @@ app.get('/api/stats', requireAdmin, (req, res) => {
 /* Products                                                            */
 /* ------------------------------------------------------------------ */
 
+// Up to 3 photos per product; older products without a list fall back to their single image.
+function productImages(r) {
+  const list = safeJsonParse(r.images, []);
+  const clean = Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
+  return clean.length ? clean : (r.image ? [r.image] : []);
+}
+
 // Public: the storefront catalogue.
 app.get('/api/products', (req, res) => {
   try {
@@ -515,7 +525,8 @@ app.get('/api/products', (req, res) => {
       fallbackIcon: r.fallback_icon,
       shortDescription: r.short_description,
       fullDescription: r.full_description,
-      specifications: r.specifications ? safeJsonParse(r.specifications, []) : []
+      specifications: r.specifications ? safeJsonParse(r.specifications, []) : [],
+      images: productImages(r)
     }));
     res.json(products);
   } catch (error) {
@@ -531,7 +542,7 @@ app.get('/api/admin/notifications',requireAdmin,(req,res)=>res.json(db.prepare('
 app.get('/api/admin/audit', requireAdmin, (req,res)=>{res.json(db.prepare('SELECT id,admin_id,action,target,created_at FROM admin_audit ORDER BY id DESC LIMIT 200').all());});
 app.get('/api/admin/products', requireAdmin, (req,res)=> {
   const rows = db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
-  res.json(rows.map(r=>({...r,isQuoteBased:Boolean(r.is_quote_based),priceFormatted:r.price_formatted,materialGauge:r.material_gauge,fallbackIcon:r.fallback_icon,shortDescription:r.short_description,fullDescription:r.full_description,specifications:safeJsonParse(r.specifications,[])})));
+  res.json(rows.map(r=>({...r,isQuoteBased:Boolean(r.is_quote_based),priceFormatted:r.price_formatted,materialGauge:r.material_gauge,fallbackIcon:r.fallback_icon,shortDescription:r.short_description,fullDescription:r.full_description,specifications:safeJsonParse(r.specifications,[]),images:productImages(r)})));
 });
 
 // Images must be one of our own files, never an arbitrary external URL.
@@ -547,7 +558,7 @@ function imageExists(value) {
 app.put('/api/products/:id', requireAdmin, (req, res) => {
   try {
     const { id } = req.params;
-    const { price, priceFormatted, name, materialGauge, image, is_active } = req.body || {};
+    const { price, priceFormatted, name, materialGauge, image, images, is_active } = req.body || {};
 
     if (price !== undefined && (!Number.isInteger(price) || price < 0 || price > 1_000_000_000)) {
       return res.status(400).json({ error: 'Price must be a whole number of UGX (0 to 1,000,000,000).' });
@@ -557,6 +568,15 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
     }
     if (image !== undefined && !imageExists(image)) {
       return res.status(400).json({ error: 'Image must be a file in /uploads or /images/products.' });
+    }
+    let imagesJson;
+    let firstImage = image;
+    if (images !== undefined) {
+      if (!Array.isArray(images) || images.length > 3 || !images.every(imageExists)) {
+        return res.status(400).json({ error: 'Send up to 3 photos, each a file in /uploads or /images/products.' });
+      }
+      imagesJson = JSON.stringify(images);
+      if (images.length) firstImage = images[0]; // keeps the single "main picture" in step
     }
     const pf = priceFormatted === undefined ? undefined : cleanStr(priceFormatted, 100, { required: true });
     const nm = name === undefined ? undefined : cleanStr(name, 200, { required: true });
@@ -573,10 +593,11 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
           name = COALESCE(?, name),
           material_gauge = COALESCE(?, material_gauge),
           image = COALESCE(?, image),
+          images = COALESCE(?, images),
           is_active = COALESCE(?, is_active)
         WHERE id = ?
       `)
-      .run(price, pf, nm, mg, image, is_active, id));
+      .run(price, pf, nm, mg, firstImage, imagesJson, is_active, id));
 
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Product not found.' });
@@ -597,7 +618,7 @@ app.patch('/api/products/:id/media', requireAdmin, (req, res) => {
       return res.status(400).json({ error: 'Image must be a file in /uploads or /images/products.' });
     }
 
-    const result = audited(req,'product.media',id,()=>db.prepare('UPDATE products SET image = ? WHERE id = ?').run(image, id));
+    const result = audited(req,'product.media',id,()=>db.prepare('UPDATE products SET image = ?, images = ? WHERE id = ?').run(image, JSON.stringify([image]), id));
     if (result.changes === 0) {
       return res.status(404).json({ error: 'Product not found.' });
     }
@@ -606,6 +627,91 @@ app.patch('/api/products/:id/media', requireAdmin, (req, res) => {
     console.error(JSON.stringify({event:'error_updating_product_media',code:error.code||'internal'}));
     res.status(500).json({ error: 'Failed to update product media in database.' });
   }
+});
+
+/* ------------------------------------------------------------------ */
+/* Home photo and Past Projects (managed in the admin)                 */
+/* ------------------------------------------------------------------ */
+
+const UPLOAD_PATH_RE = /^\/uploads\/[A-Za-z0-9._-]{1,200}$/;
+const isImageFile = (p) => /\.(jpe?g|png|webp|gif)$/i.test(p);
+
+// Home page photo: one picture behind the main headline (chosen in the admin).
+app.get('/api/hero', (req, res) => {
+  const row = db.prepare("SELECT value FROM settings WHERE key = 'hero_image'").get();
+  res.json({ image: row && row.value ? row.value : null });
+});
+
+app.put('/api/hero', requireAdmin, (req, res) => {
+  const image = req.body?.image;
+  if (image !== null && !(imageExists(image) && UPLOAD_PATH_RE.test(image) && isImageFile(image))) {
+    return res.status(400).json({ error: 'Send one picture (jpg, png, webp or gif) uploaded through the admin, or null to remove it.' });
+  }
+  audited(req, 'hero.update', image || 'removed', () =>
+    db.prepare("INSERT INTO settings (key, value) VALUES ('hero_image', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(image));
+  res.json({ success: true, image });
+});
+
+function projectRow(r) {
+  const images = safeJsonParse(r.images, []);
+  return {
+    id: r.id,
+    title: r.title,
+    location: r.location || '',
+    description: r.description || '',
+    completed: r.completed || '',
+    images: Array.isArray(images) ? images : [],
+    createdAt: r.created_at
+  };
+}
+
+// Public: past projects the admin has posted (newest first).
+app.get('/api/projects', (req, res) => {
+  const rows = db.prepare('SELECT * FROM projects ORDER BY created_at DESC, rowid DESC').all();
+  res.json(rows.map(projectRow));
+});
+
+function validateProject(body) {
+  const title = cleanStr(body?.title, 120, { required: true });
+  const location = cleanStr(body?.location, 120);
+  const description = cleanStr(body?.description, 1000);
+  const completed = cleanStr(body?.completed, 40);
+  const images = body?.images;
+  if (title === null || location === null || description === null || completed === null) {
+    return { error: 'Please give a title (up to 120 characters); other fields must be short text.' };
+  }
+  if (!Array.isArray(images) || images.length < 1 || images.length > 10 ||
+      !images.every((x) => typeof x === 'string' && UPLOAD_PATH_RE.test(x) && isImageFile(x) && imageExists(x))) {
+    return { error: 'Add between 1 and 10 pictures (jpg, png, webp or gif) uploaded through the admin.' };
+  }
+  return { value: { title, location, description, completed, images: JSON.stringify(images) } };
+}
+
+app.post('/api/projects', requireAdmin, (req, res) => {
+  const v = validateProject(req.body);
+  if (v.error) return res.status(400).json({ error: v.error });
+  const id = newId('PRJ');
+  audited(req, 'project.create', id, () =>
+    db.prepare('INSERT INTO projects (id, title, location, description, completed, images) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(id, v.value.title, v.value.location, v.value.description, v.value.completed, v.value.images));
+  res.status(201).json(projectRow(db.prepare('SELECT * FROM projects WHERE id = ?').get(id)));
+});
+
+app.put('/api/projects/:id', requireAdmin, (req, res) => {
+  const v = validateProject(req.body);
+  if (v.error) return res.status(400).json({ error: v.error });
+  const r = audited(req, 'project.update', req.params.id, () =>
+    db.prepare('UPDATE projects SET title = ?, location = ?, description = ?, completed = ?, images = ? WHERE id = ?')
+      .run(v.value.title, v.value.location, v.value.description, v.value.completed, v.value.images, req.params.id));
+  if (r.changes === 0) return res.status(404).json({ error: 'Project not found.' });
+  res.json(projectRow(db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id)));
+});
+
+app.delete('/api/projects/:id', requireAdmin, (req, res) => {
+  const r = audited(req, 'project.delete', req.params.id, () =>
+    db.prepare('DELETE FROM projects WHERE id = ?').run(req.params.id));
+  if (r.changes === 0) return res.status(404).json({ error: 'Project not found.' });
+  res.json({ success: true });
 });
 
 /* ------------------------------------------------------------------ */

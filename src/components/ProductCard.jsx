@@ -3,13 +3,10 @@ import React from 'react';
 import {
   Eye,
   ShoppingCart,
-
   Calculator,
-  CheckCircle,
-  ShieldCheck,
-  Ruler
+  CheckCircle
 } from 'lucide-react';
-import ProductImage from './ProductImage';
+import ProductGallery from './ProductGallery';
 import { useCart } from '../context/CartContext';
 import { getProductWhatsAppUrl } from '../utils/whatsapp';
 
@@ -35,26 +32,7 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
       <div>
         {/* Product Image Box with Smart Fallback */}
         <div className="relative overflow-hidden">
-          <ProductImage
-            src={product.image}
-            alt={product.name}
-            fallbackIcon={product.fallbackIcon}
-            category={product.category}
-            className="h-56 w-full"
-          />
-
-          {/* Product Badge: top-left corner tag, the image fallback keeps this corner clear */}
-          {product.badge && (
-            <span className="absolute top-0 left-0 bg-royal-600 text-white text-[11px] font-mono font-medium uppercase tracking-stencil px-3 py-1.5 max-w-[85%]">
-              {product.badge}
-            </span>
-          )}
-
-          {/* Quick View bar slides up on hover */}
-          <div className="absolute inset-x-0 bottom-0 bg-navy-900/95 text-white translate-y-full group-hover:translate-y-0 transition-transform duration-200 flex items-center justify-center gap-2 py-2.5 pointer-events-none">
-            <Eye className="w-4 h-4 text-royal-400" aria-hidden="true" />
-            <span className="font-mono text-[11px] uppercase tracking-stencil">Quick Specifications</span>
-          </div>
+          <ProductGallery product={product} className="h-56 w-full" />
         </div>
 
         {/* Content Section */}
@@ -68,24 +46,6 @@ export default function ProductCard({ product, onViewDetails, onRequestQuote }) 
           <h3 className="font-display font-bold text-navy-900 text-xl leading-tight group-hover:text-royal-600 transition-colors">
             <a href={`/products/${encodeURIComponent(product.id)}`} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey){e.stopPropagation();return;}e.preventDefault();e.stopPropagation();onViewDetails(product);}}>{product.name}</a>
           </h3>
-
-          {/* Key Specs */}
-          <dl className="mt-4 border-l-4 border-royal-600 bg-slate-50 px-3 py-2.5 space-y-2 text-[13px] leading-snug text-slate-700">
-            <div className="flex items-start gap-2">
-              <ShieldCheck className="w-4 h-4 text-royal-600 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-stencil text-slate-600">Gauge</dt>
-                <dd className="font-medium text-slate-800">{product.materialGauge}</dd>
-              </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <Ruler className="w-4 h-4 text-royal-600 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <dt className="font-mono text-[10px] uppercase tracking-stencil text-slate-600">Size</dt>
-                <dd className="font-medium text-slate-800">{product.dimensions}</dd>
-              </div>
-            </div>
-          </dl>
 
           {/* Price */}
           <div className="mt-5 border-t border-slate-200 pt-4">

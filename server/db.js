@@ -200,6 +200,24 @@ if (!db.prepare('SELECT version FROM schema_migrations WHERE version = 3').get()
     db.exec('COMMIT');
   } catch(e) {db.exec('ROLLBACK');throw e;}
 }
+// Version 4: home photo setting, admin-managed Past Projects, and up to 3 photos per product.
+if (!db.prepare('SELECT version FROM schema_migrations WHERE version = 4').get()) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
+      CREATE TABLE IF NOT EXISTS projects (
+        id TEXT PRIMARY KEY, title TEXT NOT NULL, location TEXT, description TEXT, completed TEXT,
+        images TEXT NOT NULL DEFAULT '[]', created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    if (!db.prepare("SELECT 1 FROM pragma_table_info('products') WHERE name = 'images'").get()) {
+      db.exec("ALTER TABLE products ADD COLUMN images TEXT DEFAULT '[]'");
+    }
+    db.exec('INSERT INTO schema_migrations(version) VALUES(4)');
+    db.exec('COMMIT');
+  } catch(e) {db.exec('ROLLBACK');throw e;}
+}
 // ---- Admin account setup (passwords are always stored hashed) ----
 const LEGACY_DEFAULT_PASSWORD = 'lutwama2026'; // old publicly-known default; never accepted
 const randomPassword = () => crypto.randomBytes(12).toString('base64url');

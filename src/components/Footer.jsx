@@ -59,8 +59,8 @@ export default function Footer() {
           {/* Brand Info (4 cols) */}
           <div className="lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-royal-600 flex items-center justify-center text-white">
-                <Wrench className="w-6 h-6" aria-hidden="true" />
+              <div className="w-12 h-12 bg-white rounded-md overflow-hidden flex items-center justify-center">
+                <img src="/images/logo.jpg" alt="" width="89" height="94" className="w-full h-full object-contain" />
               </div>
               <div>
                 <h3 className="font-display font-black text-[28px] leading-none tracking-tight uppercase">
