@@ -1,0 +1,8 @@
+/* The server puts a plain-text copy of the page inside #root for search engines.
+   Keep it for crawlers and screen readers but never show it to visitors while the real site loads. */
+#root > main:first-child:not([data-app]) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+html { background: #0A0C0E; }
+body { margin: 0; }
