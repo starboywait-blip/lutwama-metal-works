@@ -1,6 +1,6 @@
 import WhatsAppIcon from './WhatsAppIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, Calculator, ChevronUp, ChevronDown, Flame, MessageSquare } from 'lucide-react';
+import { ArrowRight, ArrowLeft, ChevronUp, ChevronDown, Flame, MessageSquare } from 'lucide-react';
 import { OFFICIAL_PHONE_RAW, getWhatsAppInquiryUrl } from '../utils/whatsapp';
 import { PRODUCTS as DEFAULT_PRODUCTS } from '../data/products';
 
@@ -182,10 +182,6 @@ export default function FeaturedShowcase({ onViewDetails }) {
                       <span>View details</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
-                    <a href="#quote-builder" className="btn-steel px-6 py-3.5">
-                      <Calculator className="w-4 h-4 text-royal-500" aria-hidden="true" />
-                      <span>Custom quote</span>
-                    </a>
                   </div>
                 </div>
               )}

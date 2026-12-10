@@ -4,7 +4,6 @@ import TopInfoBar from './components/TopInfoBar';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import FeaturedShowcase from './components/FeaturedShowcase';
-import TrustBadges from './components/TrustBadges';
 import Catalog from './components/Catalog';
 import ProductDetailModal from './components/ProductDetailModal';
 import QuoteBuilder from './components/QuoteBuilder';
@@ -22,6 +21,7 @@ const productPath = id => `/products/${encodeURIComponent(id)}`;
 export default function App() {
   const [modalProduct, setModalProduct] = useState(null);
   const [quoteProduct, setQuoteProduct] = useState(null);
+  const [quoteOpen, setQuoteOpen] = useState(false);
   const [route, setRoute] = useState(window.location.pathname);
   const [routeError,setRouteError] = useState('');
   const [routeRetry,setRouteRetry] = useState(0);
@@ -72,11 +72,18 @@ export default function App() {
   const handleRequestQuote = (product) => {
     setQuoteProduct(product);
     handleCloseModal();
-    const element = document.getElementById('quote-builder');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    setQuoteOpen(true);
   };
+
+  // The quote builder is hidden until it is opened from the navigation bar.
+  useEffect(() => {
+    if (!quoteOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setQuoteOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
+  }, [quoteOpen]);
 
   // If the server rejects the admin token (expired or invalid), return to the login screen.
   useEffect(() => {
@@ -153,12 +160,10 @@ export default function App() {
           {routeError && <div role="alert" className="bg-white p-4 text-center">{routeError} <button className="underline" onClick={()=>setRouteRetry(n=>n+1)}>Retry</button> <a className="underline" href="/">Return to catalogue</a></div>}
           <Hero />
           <FeaturedShowcase onViewDetails={handleViewDetails} />
-          <TrustBadges />
           <Catalog 
             onViewDetails={handleViewDetails} 
             onRequestQuote={handleRequestQuote} 
           />
-          <QuoteBuilder preselectedProduct={quoteProduct} />
           <ProjectsGallery />
           <LocationContact />
         </main>
@@ -167,6 +172,29 @@ export default function App() {
         <Footer />
 
         {/* Slide-Out Shopping Cart Drawer */}
+        {quoteOpen && (
+          <div
+            className="fixed inset-0 z-[70] overflow-y-auto bg-navy-950/85"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Custom quote builder"
+            onMouseDown={(e) => { if (e.target === e.currentTarget) setQuoteOpen(false); }}
+          >
+            <div className="relative mx-auto my-0 sm:my-6 w-full max-w-6xl bg-concrete shadow-2xl">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setQuoteOpen(false)}
+                className="absolute top-3 right-3 z-10 min-h-[44px] px-4 inline-flex items-center gap-2 bg-navy-900 hover:bg-navy-700 text-white font-display font-bold uppercase tracking-wider text-sm"
+                aria-label="Close the quote builder"
+              >
+                Close <span aria-hidden="true">✕</span>
+              </button>
+              <QuoteBuilder preselectedProduct={quoteProduct} />
+            </div>
+          </div>
+        )}
+
         <CartDrawer />
 
         {/* Product Details & Specs Modal */}

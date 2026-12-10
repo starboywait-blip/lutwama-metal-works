@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Plus, Trash2, Upload, Pencil, X, Loader2 } from 'lucide-react';
 import { authFetch } from '../utils/api';
+import { CATEGORIES } from '../data/products';
 
 /* ---------- helpers ---------- */
 
@@ -201,6 +202,80 @@ export function ProductPhotosPanel() {
 
 /* ---------- 3. Past projects ---------- */
 
+const emptyProduct = { name: '', price: '', category: CATEGORIES[1], shortDescription: '', images: [] };
+
+/** Admin form: add a new product to the shop (name, price in UGX, category, short note, up to 3 photos). */
+export function AddProductPanel({ onAdded }) {
+  const [form, setForm] = useState(emptyProduct);
+  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await authFetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name,
+          price: Number(String(form.price).replace(/[,\s]/g, '')),
+          category: form.category,
+          shortDescription: form.shortDescription,
+          images: form.images
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not add the product.');
+      setMsg({ type: 'ok', text: `"${form.name}" is now in the shop.` });
+      setForm(emptyProduct);
+      onAdded?.();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className={`${card} p-5 sm:p-6 space-y-4`}>
+      <h2 className={heading}>Add a new product</h2>
+      <p className={note}>Give it a name, a price in UGX and (optionally) up to 3 photos. It appears in the shop straight away; you can change the price or hide it later below.</p>
+      <Message msg={msg} />
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div className="sm:col-span-2">
+          <label className="field-label" htmlFor="np-name">Product name *</label>
+          <input id="np-name" className="field" required maxLength={200} value={form.name} onChange={set('name')} placeholder="e.g. Decorative Steel Balcony Railing" />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="np-price">Price (UGX) *</label>
+          <input id="np-price" className="field" required inputMode="numeric" pattern="[0-9, ]+" value={form.price} onChange={set('price')} placeholder="e.g. 450000" />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="np-cat">Category *</label>
+          <select id="np-cat" className="field" value={form.category} onChange={set('category')}>
+            {CATEGORIES.filter((c) => c !== 'All').map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="sm:col-span-2">
+          <label className="field-label" htmlFor="np-desc">Short description</label>
+          <textarea id="np-desc" className="field min-h-[70px]" maxLength={400} value={form.shortDescription} onChange={set('shortDescription')} placeholder="One or two sentences customers will read on the product page." />
+        </div>
+      </div>
+      <div>
+        <span className="field-label">Photos ({form.images.length} of 3)</span>
+        <PhotoStrip photos={form.images} max={3} onChange={(imgs) => setForm((f) => ({ ...f, images: imgs }))} busy={busy} setBusy={setBusy} setMsg={setMsg} label="Add photo" />
+      </div>
+      <button type="submit" disabled={saving || busy} className={btnBlue}>
+        <Plus className="w-4 h-4" /> {saving ? 'Adding...' : 'Add product'}
+      </button>
+    </form>
+  );
+}
+
 const emptyForm = { title: '', location: '', completed: '', description: '', images: [] };
 
 export function ProjectsPanel() {
@@ -241,7 +316,7 @@ export function ProjectsPanel() {
 
   const edit = (p) => {
     setEditingId(p.id);
-    setForm({ title: p.title, location: p.location, completed: p.completed, description: p.description, images: p.images });
+    setForm({ title: p.title, location: p.location, completed: p.completed, description: p.description, images: (p.images || []).slice(0, 1) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const cancel = () => { setEditingId(null); setForm(emptyForm); setMsg(null); };
@@ -263,7 +338,7 @@ export function ProjectsPanel() {
           )}
         </div>
         <p className={note}>
-          Add pictures of building sites and jobs you have finished. Up to 10 pictures per project; they move by themselves on the website.
+          Add one picture of a job you have finished, with its details. On the website each project shows its one picture and its details together, and they slide along to the next project by themselves.
         </p>
         <Message msg={msg} />
         <div className="grid sm:grid-cols-2 gap-4">
@@ -285,8 +360,8 @@ export function ProjectsPanel() {
           </div>
         </div>
         <div>
-          <span className="field-label">Pictures * ({form.images.length} of 10)</span>
-          <PhotoStrip photos={form.images} max={10} onChange={(imgs) => setForm((f) => ({ ...f, images: imgs }))} busy={busy} setBusy={setBusy} setMsg={setMsg} label="Add pictures" thumb="h-28 w-40" />
+          <span className="field-label">Picture * ({form.images.length} of 1)</span>
+          <PhotoStrip photos={form.images} max={1} onChange={(imgs) => setForm((f) => ({ ...f, images: imgs }))} busy={busy} setBusy={setBusy} setMsg={setMsg} label="Add picture" thumb="h-28 w-40" />
         </div>
         <button type="submit" disabled={saving || busy || form.images.length === 0} className={btnBlue}>
           {saving ? 'Saving...' : editingId ? 'Save changes' : 'Post project'}
@@ -304,7 +379,7 @@ export function ProjectsPanel() {
                 <img src={p.images[0]} alt="" className="h-20 w-28 object-cover bg-navy-900 border border-slate-300" />
                 <div className="min-w-0 flex-1">
                   <div className="font-display font-bold uppercase text-lg text-navy-900 truncate">{p.title}</div>
-                  <div className="text-sm text-slate-600 truncate">{[p.location, p.completed].filter(Boolean).join(' · ')} · {p.images.length} picture{p.images.length === 1 ? '' : 's'}</div>
+                  <div className="text-sm text-slate-600 truncate">{[p.location, p.completed].filter(Boolean).join(' · ')}</div>
                 </div>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => edit(p)} className={btnDark}><Pencil className="w-4 h-4" /> Edit</button>

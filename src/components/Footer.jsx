@@ -1,15 +1,10 @@
 import WhatsAppIcon from './WhatsAppIcon';
 import React from 'react';
 import {
-  Wrench,
   Phone,
   MapPin,
   Clock,
-  ShieldCheck,
-
   ArrowUp,
-  Layers,
-  Truck,
   ArrowUpRight
 } from 'lucide-react';
 import { OFFICIAL_PHONE, OFFICIAL_PHONE_RAW, OFFICIAL_PHONE_INTL, getWhatsAppInquiryUrl } from '../utils/whatsapp';
@@ -27,30 +22,6 @@ export default function Footer() {
   return (
     <footer className="bg-navy-950 text-white">
       <div className="hazard-thin" aria-hidden="true" />
-
-      {/* 4 Trust Guarantee Banner */}
-      <div className="border-b border-navy-600 bg-navy-900 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { Icon: ShieldCheck, title: 'Anti-Rust Red Oxide Primer', note: 'Applied to all structural base steel' },
-              { Icon: Layers, title: 'Heavy-Gauge Certified Steel', note: 'Strictly 14 & 16-gauge mild steel' },
-              { Icon: Wrench, title: 'Precision Arc/MIG Welding', note: 'Ground-flush smooth joint seams' },
-              { Icon: Truck, title: 'Kampala On-Site Installation', note: 'Anchoring & alignment across Uganda' }
-            ].map(({ Icon, title, note }) => (
-              <div key={title} className="flex items-center gap-4">
-                <div className="w-11 h-11 border border-royal-500/60 bg-royal-600/15 flex items-center justify-center text-royal-500 shrink-0">
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <strong className="block font-display font-bold uppercase tracking-wide text-lg leading-tight text-white">{title}</strong>
-                  <span className="text-[13px] text-slate-400">{note}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Main Footer Links */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -93,7 +64,6 @@ export default function Footer() {
             <ul>
               <li><a href="#home" className={footerLink}>Home Overview</a></li>
               <li><a href="#catalog" className={footerLink}>Fabrication Catalog</a></li>
-              <li><a href="#quote-builder" className={footerLink}>Custom Quote Builder</a></li>
               <li><a href="#projects" className={footerLink}>Past Kampala Projects</a></li>
               <li><a href="#contact" className={footerLink}>Workshop Location</a></li>
             </ul>

@@ -13,6 +13,7 @@ import { useCart } from '../context/CartContext';
 import { OFFICIAL_PHONE_RAW } from '../utils/whatsapp';
 
 export default function Navbar({ onOpenQuoteModal }) {
+  const openQuote = (e) => { e.preventDefault(); setMobileMenuOpen(false); onOpenQuoteModal?.(); };
   const { totalItems, openCart } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -50,6 +51,7 @@ export default function Navbar({ onOpenQuoteModal }) {
               <a
                 key={link.label}
                 href={link.href}
+                onClick={link.href === '#quote-builder' ? openQuote : undefined}
                 className="relative whitespace-nowrap px-2 xl:px-3 py-2 font-display font-semibold uppercase tracking-wider text-[15px] xl:text-[16px] text-slate-200 hover:text-white transition-colors after:absolute after:left-2 after:right-2 after:-bottom-0.5 after:h-0.5 after:bg-royal-500 after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform"
               >
                 {link.label}
@@ -80,6 +82,7 @@ export default function Navbar({ onOpenQuoteModal }) {
             {/* Request a Quote Button */}
             <a
               href="#quote-builder"
+              onClick={openQuote}
               className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 min-h-[44px] bg-royal-600 hover:bg-royal-500 text-white hover:text-navy-900 font-display font-bold uppercase tracking-wider text-[16px] px-5 transition-colors"
             >
               <Calculator className="w-4 h-4" aria-hidden="true" />
@@ -107,7 +110,7 @@ export default function Navbar({ onOpenQuoteModal }) {
               <a
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={link.href === '#quote-builder' ? openQuote : () => setMobileMenuOpen(false)}
                 className="flex items-center justify-between gap-3 min-h-[52px] border-b border-navy-600 font-display font-bold uppercase tracking-wide text-[22px] text-slate-100 hover:text-royal-400 transition-colors"
               >
                 <span className="flex items-baseline gap-3">
@@ -121,7 +124,7 @@ export default function Navbar({ onOpenQuoteModal }) {
           <div className="pt-5 flex flex-col gap-3">
             <a
               href="#quote-builder"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={openQuote}
               className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] bg-royal-600 hover:bg-royal-500 hover:text-navy-900 text-white font-display font-bold uppercase tracking-wider text-[17px] transition-colors"
             >
               <Calculator className="w-5 h-5" aria-hidden="true" />

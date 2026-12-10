@@ -1,5 +1,5 @@
 import WhatsAppIcon from './WhatsAppIcon';
-import { HomePhotoPanel, ProductPhotosPanel, ProjectsPanel } from './ContentManager';
+import { HomePhotoPanel, ProductPhotosPanel, ProjectsPanel, AddProductPanel } from './ContentManager';
 import React, { useState, useEffect, useRef } from 'react';
 import { authFetch } from '../utils/api';
 import VisitorsPanel from './VisitorsPanel';
@@ -728,7 +728,8 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
         )}
 
         {/* TAB 3: PRODUCTS, PRICING & DIRECT MEDIA UPLOAD */}
-        {activeTab === 'products' && (
+        {activeTab === 'products' && (<div className="space-y-5">
+          <AddProductPanel onAdded={fetchData} />
           <div className={`${plate} overflow-hidden`}>
             <div className="p-4 sm:p-5 bg-navy-900 text-white border-b-4 border-royal-600 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -845,7 +846,7 @@ export default function AdminDashboard({ user, onLogout, onClose }) {
               })}
             </div>
           </div>
-        )}
+        </div>)}
 
         {/* TAB 4: MEDIA & VIDEO UPLOADS LIBRARY */}
         {activeTab === 'media' && (

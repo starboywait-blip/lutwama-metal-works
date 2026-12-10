@@ -170,12 +170,6 @@ export default function Catalog({ onViewDetails, onRequestQuote }) {
               >
                 Reset Filters
               </button>
-              <a
-                href="#quote-builder"
-                className="min-h-[44px] inline-flex items-center bg-royal-600 hover:bg-royal-500 hover:text-navy-900 text-white font-display font-bold uppercase tracking-wider text-sm px-5 transition-colors"
-              >
-                Custom Quote
-              </a>
             </div>
           </div>
         )}

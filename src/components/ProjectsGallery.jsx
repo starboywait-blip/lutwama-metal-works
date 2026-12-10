@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import { getWhatsAppInquiryUrl } from '../utils/whatsapp';
-import ImageSlider from './ImageSlider';
+import ProjectSlider from './ProjectSlider';
 
 export default function ProjectsGallery() {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -69,34 +69,7 @@ export default function ProjectsGallery() {
 
         {/* Projects Grid */}
         {posted.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {posted.map((project) => (
-              <article key={project.id} className="bg-slate-50 border border-slate-200 overflow-hidden shadow-sm hover:shadow-industrial transition-all flex flex-col">
-                <ImageSlider images={project.images} alt={project.title} interval={4500} className="h-64 w-full bg-navy-900" />
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-stencil text-royal-700">
-                    {project.location && (
-                      <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" aria-hidden="true" />{project.location}</span>
-                    )}
-                    {project.completed && (
-                      <span className="flex items-center gap-1.5 text-slate-600"><Calendar className="w-3.5 h-3.5" aria-hidden="true" />{project.completed}</span>
-                    )}
-                  </div>
-                  <h3 className="mt-2 font-display text-2xl font-bold uppercase leading-tight text-navy-900">{project.title}</h3>
-                  {project.description && <p className="mt-2 mb-5 text-sm text-slate-600 leading-relaxed whitespace-pre-line">{project.description}</p>}
-                  <a
-                    href={getWhatsAppInquiryUrl(`Hello Lutwama Metal Works, I saw your past project "${project.title}"${project.location ? ' in ' + project.location : ''} and would like a similar fabrication quote.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 hover:border-slate-300 font-bold text-xs py-2.5 mt-auto transition-all"
-                  >
-                    <WhatsAppIcon className="w-3.5 h-3.5 text-green-600 fill-current" />
-                    <span>Request Similar Build on WhatsApp</span>
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ProjectSlider projects={posted} />
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProjects.map((project) => (

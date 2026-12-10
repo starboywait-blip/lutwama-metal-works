@@ -609,6 +609,59 @@ app.put('/api/products/:id', requireAdmin, (req, res) => {
   }
 });
 
+// Admin: add a new product to the catalogue (name, price and up to 3 photos are the essentials).
+const PRODUCT_CATEGORIES = {
+  'Gates & Security Doors': 'ShieldAlert',
+  'Windows & Burglar Proofing': 'Grid',
+  'Metallic Furniture (Chairs, Dining Tables & Desks)': 'Armchair',
+  'Structural & Commercial (Roof Trusses, Car Shades & Containers)': 'Triangle'
+};
+function productSlug(name) {
+  const base = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'product';
+  let id = base;
+  for (let n = 2; db.prepare('SELECT 1 FROM products WHERE id = ?').get(id); n++) id = `${base}-${n}`;
+  return id;
+}
+
+app.post('/api/products', requireAdmin, (req, res) => {
+  try {
+    const { name, price, category, shortDescription, images } = req.body || {};
+    const nm = cleanStr(name, 200, { required: true });
+    const desc = cleanStr(shortDescription, 400);
+    if (nm === null || desc === null) {
+      return res.status(400).json({ error: 'Please give the product a name (up to 200 characters).' });
+    }
+    if (!Number.isInteger(price) || price < 1 || price > 1_000_000_000) {
+      return res.status(400).json({ error: 'Price must be a whole number of UGX between 1 and 1,000,000,000.' });
+    }
+    if (!Object.hasOwn(PRODUCT_CATEGORIES, category)) {
+      return res.status(400).json({ error: 'Choose one of the shop categories.' });
+    }
+    const photos = images === undefined ? [] : images;
+    if (!Array.isArray(photos) || photos.length > 3 || !photos.every(imageExists)) {
+      return res.status(400).json({ error: 'Send up to 3 photos, each a file in /uploads or /images/products.' });
+    }
+    const id = productSlug(nm);
+    const summary = desc || `${nm}, fabricated to order in our Kibuye workshop.`;
+    const created = audited(req, 'product.create', id, () => db.prepare(`
+      INSERT INTO products (
+        id, name, category, price, price_formatted, image, images, fallback_icon,
+        is_quote_based, badge, material_gauge, dimensions, finish,
+        short_description, full_description, specifications, is_active
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?, ?, ?, ?, '[]', 1)
+    `).run(
+      id, nm, category, price, `UGX ${price.toLocaleString('en-US')}`, photos[0] || null, JSON.stringify(photos),
+      PRODUCT_CATEGORIES[category], 'Heavy-gauge mild steel', 'Made to your site measurements',
+      'Anti-rust red oxide primer + topcoat', summary, summary
+    ));
+    if (!created.changes) return res.status(500).json({ error: 'Product could not be saved.' });
+    res.status(201).json({ success: true, id });
+  } catch (error) {
+    console.error(JSON.stringify({event:'error_creating_product',code:error.code||'internal'}));
+    res.status(500).json({ error: 'Failed to add product' });
+  }
+});
+
 app.patch('/api/products/:id/media', requireAdmin, (req, res) => {
   try {
     const { id } = req.params;
@@ -680,9 +733,9 @@ function validateProject(body) {
   if (title === null || location === null || description === null || completed === null) {
     return { error: 'Please give a title (up to 120 characters); other fields must be short text.' };
   }
-  if (!Array.isArray(images) || images.length < 1 || images.length > 10 ||
+  if (!Array.isArray(images) || images.length !== 1 ||
       !images.every((x) => typeof x === 'string' && UPLOAD_PATH_RE.test(x) && isImageFile(x) && imageExists(x))) {
-    return { error: 'Add between 1 and 10 pictures (jpg, png, webp or gif) uploaded through the admin.' };
+    return { error: 'Add exactly one picture (jpg, png, webp or gif) uploaded through the admin.' };
   }
   return { value: { title, location, description, completed, images: JSON.stringify(images) } };
 }

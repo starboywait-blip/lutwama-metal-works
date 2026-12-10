@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Calculator, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { OFFICIAL_PHONE_RAW } from '../utils/whatsapp';
 
 const STATS = [
@@ -56,13 +56,6 @@ export default function Hero() {
             <a href="#catalog" className="btn-forge cut-corner-sm text-lg px-8 py-4">
               <span>Explore Catalog</span>
               <ArrowRight className="w-5 h-5" aria-hidden="true" />
-            </a>
-            <a
-              href="#quote-builder"
-              className="inline-flex items-center gap-2 min-h-[44px] font-display font-extrabold uppercase tracking-wider text-lg text-white hover:text-royal-400 transition-colors"
-            >
-              <Calculator className="w-5 h-5 text-royal-500" aria-hidden="true" />
-              <span>Get a Custom Quote</span>
             </a>
           </div>
 
