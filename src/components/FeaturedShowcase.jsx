@@ -1,6 +1,6 @@
 import WhatsAppIcon from './WhatsAppIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, ChevronUp, ChevronDown, Flame, MessageSquare } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Flame } from 'lucide-react';
 import { OFFICIAL_PHONE_RAW, getWhatsAppInquiryUrl } from '../utils/whatsapp';
 import { PRODUCTS as DEFAULT_PRODUCTS } from '../data/products';
 
@@ -50,6 +50,8 @@ export default function FeaturedShowcase({ onViewDetails }) {
   const [familyIdx, setFamilyIdx] = useState(0);
   const [itemIdx, setItemIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [dir, setDir] = useState(1);
+  const touchX = useRef(null);
   const [broken, setBroken] = useState({});
   const timer = useRef(null);
 
@@ -70,15 +72,24 @@ export default function FeaturedShowcase({ onViewDetails }) {
   const count = items.length;
   const item = items[count ? itemIdx % count : 0];
 
-  const go = (d) => setItemIdx((i) => (count ? (i + d + count) % count : 0));
-  const pickFamily = (i) => { setFamilyIdx(i); setItemIdx(0); };
+  const go = (d) => { setDir(d); setItemIdx((i) => (count ? (i + d + count) % count : 0)); };
+  const pickItem = (i) => { setDir(i >= itemIdx ? 1 : -1); setItemIdx(i); };
+  const pickFamily = (i) => { setDir(1); setFamilyIdx(i); setItemIdx(0); };
+  const slideAnim = dir < 0 ? 'animate-slideFromLeft' : 'animate-slideFromRight';
+  const onTouchStart = (e) => { touchX.current = e.touches[0].clientX; };
+  const onTouchEnd = (e) => {
+    if (touchX.current == null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  };
+  const onKeyDown = (e) => { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); };
 
   // Gentle auto-advance; stops on hover, with reduced motion, or when the tab is hidden.
   useEffect(() => {
     clearInterval(timer.current);
     if (count < 2 || paused || reducedMotion()) return undefined;
     timer.current = setInterval(() => {
-      if (!document.hidden) setItemIdx((i) => (i + 1) % count);
+      if (!document.hidden) { setDir(1); setItemIdx((i) => (i + 1) % count); }
     }, 7000);
     return () => clearInterval(timer.current);
   }, [count, paused, itemIdx, familyIdx]);
@@ -93,6 +104,10 @@ export default function FeaturedShowcase({ onViewDetails }) {
       className="relative bg-navy-950 steel-dark forge-glow text-white overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onKeyDown={onKeyDown}
+      aria-roledescription="carousel"
     >
       {/* Section heading */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-12">
@@ -120,7 +135,7 @@ export default function FeaturedShowcase({ onViewDetails }) {
               src={photo}
               alt={shortName(item.name)}
               onError={() => setBroken((b) => ({ ...b, [photo]: true }))}
-              className="absolute inset-0 h-full w-full object-contain object-center animate-fadeIn drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]"
+              className={`absolute inset-0 h-full w-full object-contain object-center ${slideAnim} drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]`}
               style={{
                 WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 22%)',
                 maskImage: 'linear-gradient(to right, transparent 0%, #000 22%)'
@@ -163,7 +178,7 @@ export default function FeaturedShowcase({ onViewDetails }) {
             {/* Number, title, weld explanation, CTAs */}
             <div className="flex-1 lg:pointer-events-auto lg:max-w-[560px]" aria-live="polite">
               {item && (
-                <div key={item.id} className="animate-fadeIn">
+                <div key={item.id} className={slideAnim}>
                   <div className="font-display font-black text-5xl sm:text-6xl lg:text-[4.5rem] leading-[0.9] text-white">
                     {pad((count ? itemIdx % count : 0) + 1)}
                   </div>
@@ -188,24 +203,6 @@ export default function FeaturedShowcase({ onViewDetails }) {
             </div>
           </div>
 
-          {/* Index 01–05 on the right edge (large screens) */}
-          {count > 1 && (
-            <ol className="hidden lg:flex flex-col items-end gap-3 absolute right-8 top-1/2 -translate-y-1/2 pointer-events-auto" aria-label="Choose product">
-              {items.map((p, i) => (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    onClick={() => setItemIdx(i)}
-                    aria-label={`Show ${shortName(p.name)}`}
-                    aria-current={i === itemIdx % count}
-                    className={`font-display font-bold text-lg tracking-wider transition-colors ${i === itemIdx % count ? 'text-white' : 'text-slate-500 hover:text-slate-200'}`}
-                  >
-                    {pad(i + 1)}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
         </div>
       </div>
 
@@ -240,12 +237,20 @@ export default function FeaturedShowcase({ onViewDetails }) {
             </a>
             {count > 1 && (
               <span className="flex gap-1">
-                <button type="button" onClick={() => go(-1)} aria-label="Previous product" className="h-11 w-11 inline-flex items-center justify-center border border-white/20 hover:border-royal-500 hover:text-royal-400"><ChevronUp className="w-5 h-5 hidden lg:block" /><ArrowLeft className="w-5 h-5 lg:hidden" /></button>
-                <button type="button" onClick={() => go(1)} aria-label="Next product" className="h-11 w-11 inline-flex items-center justify-center border border-white/20 hover:border-royal-500 hover:text-royal-400"><ChevronDown className="w-5 h-5 hidden lg:block" /><ArrowRight className="w-5 h-5 lg:hidden" /></button>
+                <button type="button" onClick={() => go(-1)} aria-label="Previous product" className="h-11 w-11 inline-flex items-center justify-center border border-white/20 hover:border-royal-500 hover:text-royal-400"><ArrowLeft className="w-5 h-5" /></button>
+                <button type="button" onClick={() => go(1)} aria-label="Next product" className="h-11 w-11 inline-flex items-center justify-center border border-white/20 hover:border-royal-500 hover:text-royal-400"><ArrowRight className="w-5 h-5" /></button>
               </span>
             )}
           </div>
         </div>
+        {count > 1 && (
+          <div className="flex justify-center gap-2 pb-4" role="group" aria-label="Choose product">
+            {items.map((p, i) => (
+              <button key={p.id} type="button" onClick={() => pickItem(i)} aria-label={`Show ${shortName(p.name)}`} aria-current={i === itemIdx % count}
+                className={`h-2 transition-all ${i === itemIdx % count ? 'w-8 bg-royal-500' : 'w-2 bg-white/30 hover:bg-white/60'}`} />
+            ))}
+          </div>
+        )}
         <p className="sr-only">Call the master fabricator on {OFFICIAL_PHONE_RAW}</p>
       </div>
 

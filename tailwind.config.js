@@ -79,6 +79,8 @@ export default {
         rise: { '0%': { opacity: '0', transform: 'translateY(18px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
         marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
         spark: { '0%,100%': { opacity: '.55' }, '50%': { opacity: '1' } },
+        slideFromRight: { '0%': { opacity: '0', transform: 'translateX(48px)' }, '100%': { opacity: '1', transform: 'translateX(0)' } },
+        slideFromLeft: { '0%': { opacity: '0', transform: 'translateX(-48px)' }, '100%': { opacity: '1', transform: 'translateX(0)' } },
         fadeIn: { '0%': { opacity: '0', transform: 'translateY(6px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
@@ -86,6 +88,8 @@ export default {
         marquee: 'marquee 40s linear infinite',
         spark: 'spark 2.4s ease-in-out infinite',
         fadeIn: 'fadeIn .25s ease-out both',
+        slideFromRight: 'slideFromRight .45s ease-out both',
+        slideFromLeft: 'slideFromLeft .45s ease-out both',
       },
     },
   },
