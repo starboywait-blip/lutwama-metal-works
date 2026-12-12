@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
 import path from 'path';
@@ -50,6 +51,7 @@ if (process.env.TRUST_PROXY) {
   app.set('trust proxy', Number.isNaN(n) ? process.env.TRUST_PROXY : n);
 }
 
+app.use(compression()); // gzip text files: the JS bundle drops from ~280 KB to ~90 KB on the wire
 app.use(helmet({referrerPolicy:{policy:'strict-origin-when-cross-origin'}}));
 app.use((req,res,next)=>{
   const started=Date.now(), id=crypto.randomUUID();res.setHeader('X-Request-ID',id);

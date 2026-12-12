@@ -95,7 +95,7 @@ export default function ProjectSlider({ projects }) {
                   tabIndex={current ? 0 : -1}
                   className="mt-6 self-start inline-flex items-center justify-center gap-2 min-h-[44px] px-5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm transition-all"
                 >
-                  <WhatsAppIcon className="w-4 h-4 text-green-600 fill-current" />
+                  <WhatsAppIcon className="w-4 h-4 text-green-700 fill-current" />
                   <span>Request Similar Build on WhatsApp</span>
                 </a>
               </div>
@@ -114,7 +114,7 @@ export default function ProjectSlider({ projects }) {
           >
             <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap justify-center gap-0.5">
             {projects.map((p, i) => (
               <button
                 key={p.id}
@@ -122,8 +122,10 @@ export default function ProjectSlider({ projects }) {
                 onClick={() => go(i)}
                 aria-label={`Show project ${i + 1}: ${p.title}`}
                 aria-current={i === active}
-                className={`h-2.5 transition-all ${i === active ? 'w-7 bg-royal-500' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}`}
-              />
+                className="group flex h-6 min-w-6 items-center justify-center"
+              >
+                <span className={`block h-2.5 transition-all ${i === active ? 'w-7 bg-royal-500' : 'w-2.5 bg-slate-300 group-hover:bg-slate-400'}`} />
+              </button>
             ))}
           </div>
           <button

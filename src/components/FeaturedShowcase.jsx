@@ -183,9 +183,9 @@ export default function FeaturedShowcase({ onViewDetails }) {
                     {pad((count ? itemIdx % count : 0) + 1)}
                   </div>
                   <p className="mt-3 stencil text-[11px] font-bold text-royal-400">{item.category.split('(')[0].trim()}{item.badge ? ` · ${item.badge}` : ''}</p>
-                  <h2 className="mt-2 font-display font-black text-3xl sm:text-4xl lg:text-[3.1rem] leading-[1.02] text-white normal-case [text-shadow:0_2px_18px_rgba(0,0,0,.85)]">
+                  <h3 className="mt-2 font-display font-black text-3xl sm:text-4xl lg:text-[3.1rem] leading-[1.02] text-white normal-case [text-shadow:0_2px_18px_rgba(0,0,0,.85)]">
                     {shortName(item.name)}
-                  </h2>
+                  </h3>
 
                   <div className="mt-4 border-l-4 border-royal-500 bg-navy-900/70 pl-4 pr-3 py-3 max-w-md">
                     <p className="stencil text-[10px] text-royal-400 inline-flex items-center gap-1.5"><Flame className="w-3.5 h-3.5" aria-hidden="true" /> How it is welded</p>
@@ -246,8 +246,9 @@ export default function FeaturedShowcase({ onViewDetails }) {
         {count > 1 && (
           <div className="flex justify-center gap-2 pb-4" role="group" aria-label="Choose product">
             {items.map((p, i) => (
-              <button key={p.id} type="button" onClick={() => pickItem(i)} aria-label={`Show ${shortName(p.name)}`} aria-current={i === itemIdx % count}
-                className={`h-2 transition-all ${i === itemIdx % count ? 'w-8 bg-royal-500' : 'w-2 bg-white/30 hover:bg-white/60'}`} />
+              <button key={p.id} type="button" onClick={() => pickItem(i)} aria-label={`Show ${shortName(p.name)}`} aria-current={i === itemIdx % count} className="group flex h-6 min-w-6 items-center justify-center">
+                <span className={`block h-2 transition-all ${i === itemIdx % count ? 'w-8 bg-royal-500' : 'w-2 bg-white/30 group-hover:bg-white/60'}`} />
+              </button>
             ))}
           </div>
         )}

@@ -218,6 +218,30 @@ if (!db.prepare('SELECT version FROM schema_migrations WHERE version = 4').get()
     db.exec('COMMIT');
   } catch(e) {db.exec('ROLLBACK');throw e;}
 }
+// Version 5: product photos were shrunk to WebP; point existing rows at the new files.
+if (!db.prepare('SELECT version FROM schema_migrations WHERE version = 5').get()) {
+  const PHOTO_RENAMES = [
+  ['/images/products/car-shade-1.png', '/images/products/car-shade-1.webp'],
+  ['/images/products/chairs-1.png', '/images/products/chairs-1.webp'],
+  ['/images/products/container-1.png', '/images/products/container-1.webp'],
+  ['/images/products/desk-1.png', '/images/products/desk-1.webp'],
+  ['/images/products/dining-table-1.png', '/images/products/dining-table-1.webp'],
+  ['/images/products/door-1.png', '/images/products/door-1.webp'],
+  ['/images/products/gate-1.jpeg', '/images/products/gate-1.webp'],
+  ['/images/products/railing-1.png', '/images/products/railing-1.webp'],
+  ['/images/products/tank-stand-1.png', '/images/products/tank-stand-1.webp'],
+  ['/images/products/trusses-1.png', '/images/products/trusses-1.webp'],
+  ['/images/products/window-1.png', '/images/products/window-1.webp']
+  ];
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const fixOne = db.prepare('UPDATE products SET image = ? WHERE image = ?');
+    const fixAll = db.prepare("UPDATE products SET images = replace(images, ?, ?) WHERE images LIKE '%' || ? || '%'");
+    for (const [from, to] of PHOTO_RENAMES) { fixOne.run(to, from); fixAll.run(from, to, from); }
+    db.exec('INSERT INTO schema_migrations(version) VALUES(5)');
+    db.exec('COMMIT');
+  } catch(e) {db.exec('ROLLBACK');throw e;}
+}
 // ---- Admin account setup (passwords are always stored hashed) ----
 const LEGACY_DEFAULT_PASSWORD = 'lutwama2026'; // old publicly-known default; never accepted
 const randomPassword = () => crypto.randomBytes(12).toString('base64url');
@@ -288,7 +312,7 @@ if (countProducts.count === 0) {
       category: "Gates & Security Doors",
       price: 2400000,
       price_formatted: "UGX 2,400,000",
-      image: "/images/products/gate-1.jpeg",
+      image: "/images/products/gate-1.webp",
       fallback_icon: "ShieldAlert",
       is_quote_based: 0,
       badge: "Best Seller",
@@ -309,7 +333,7 @@ if (countProducts.count === 0) {
       category: "Gates & Security Doors",
       price: 950000,
       price_formatted: "UGX 950,000",
-      image: "/images/products/door-1.png",
+      image: "/images/products/door-1.webp",
       fallback_icon: "DoorClosed",
       is_quote_based: 0,
       badge: "High Security",
@@ -329,7 +353,7 @@ if (countProducts.count === 0) {
       category: "Windows & Burglar Proofing",
       price: 280000,
       price_formatted: "UGX 280,000 (per unit)",
-      image: "/images/products/window-1.png",
+      image: "/images/products/window-1.webp",
       fallback_icon: "Grid",
       is_quote_based: 0,
       badge: "Architectural",
@@ -349,7 +373,7 @@ if (countProducts.count === 0) {
       category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
       price: 850000,
       price_formatted: "UGX 850,000",
-      image: "/images/products/dining-table-1.png",
+      image: "/images/products/dining-table-1.webp",
       fallback_icon: "Layers",
       is_quote_based: 0,
       badge: "Handcrafted",
@@ -369,7 +393,7 @@ if (countProducts.count === 0) {
       category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
       price: 450000,
       price_formatted: "UGX 450,000",
-      image: "/images/products/desk-1.png",
+      image: "/images/products/desk-1.webp",
       fallback_icon: "Laptop",
       is_quote_based: 0,
       badge: "Ergonomic & Rugged",
@@ -389,7 +413,7 @@ if (countProducts.count === 0) {
       category: "Metallic Furniture (Chairs, Dining Tables & Desks)",
       price: 520000,
       price_formatted: "UGX 520,000 (Set of 4)",
-      image: "/images/products/chairs-1.png",
+      image: "/images/products/chairs-1.webp",
       fallback_icon: "Armchair",
       is_quote_based: 0,
       badge: "Stackable Pack",
@@ -409,7 +433,7 @@ if (countProducts.count === 0) {
       category: "Gates & Security Doors",
       price: 350000,
       price_formatted: "UGX 350,000 (per meter)",
-      image: "/images/products/railing-1.png",
+      image: "/images/products/railing-1.webp",
       fallback_icon: "Milestone",
       is_quote_based: 0,
       badge: "Custom Crafted",
@@ -429,7 +453,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 3500000,
       price_formatted: "From UGX 3,500,000",
-      image: "/images/products/trusses-1.png",
+      image: "/images/products/trusses-1.webp",
       fallback_icon: "Triangle",
       is_quote_based: 1,
       badge: "Structural Engineering",
@@ -449,7 +473,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 2800000,
       price_formatted: "UGX 2,800,000",
-      image: "/images/products/car-shade-1.png",
+      image: "/images/products/car-shade-1.webp",
       fallback_icon: "Car",
       is_quote_based: 0,
       badge: "UV & Storm Proof",
@@ -469,7 +493,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 6500000,
       price_formatted: "From UGX 6,500,000",
-      image: "/images/products/container-1.png",
+      image: "/images/products/container-1.webp",
       fallback_icon: "Container",
       is_quote_based: 1,
       badge: "Turnkey Modular",
@@ -489,7 +513,7 @@ if (countProducts.count === 0) {
       category: "Structural & Commercial (Roof Trusses, Car Shades & Containers)",
       price: 1200000,
       price_formatted: "UGX 1,200,000",
-      image: "/images/products/tank-stand-1.png",
+      image: "/images/products/tank-stand-1.webp",
       fallback_icon: "Cylinder",
       is_quote_based: 0,
       badge: "High Load Certified",

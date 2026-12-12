@@ -41,7 +41,7 @@ export default {
           300: '#9CCBFF',
           400: '#5AA5FF',
           500: '#2E8BFF',
-          600: '#1D6FE0',
+          600: '#1A64CC',
           700: '#1555B0',
           800: '#0F3F85',
         },
@@ -52,7 +52,7 @@ export default {
         // ---- Legacy aliases so any leftover old class names still look on-brand ----
         navy: { 950: '#0A0C0E', 900: '#0F1215', 800: '#171B1F', 700: '#1F252A', 600: '#2A3239', 500: '#3A444D' },
         royal: {
-          300: '#9CCBFF', 400: '#5AA5FF', 500: '#2E8BFF', 600: '#1D6FE0', 700: '#1555B0', 800: '#0F3F85',
+          300: '#9CCBFF', 400: '#5AA5FF', 500: '#2E8BFF', 600: '#1A64CC', 700: '#1555B0', 800: '#0F3F85',
         },
         slate: {
           50: '#F4F5F6', 100: '#E9ECEE', 200: '#D5DADF', 300: '#B9C1C8', 400: '#8B96A0',

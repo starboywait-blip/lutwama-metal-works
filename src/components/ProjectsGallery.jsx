@@ -138,7 +138,7 @@ export default function ProjectsGallery() {
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 hover:border-slate-300 font-bold text-xs py-2.5 rounded-none transition-all shadow-sm"
                 >
-                  <WhatsAppIcon className="w-3.5 h-3.5 text-green-600 fill-current" />
+                  <WhatsAppIcon className="w-3.5 h-3.5 text-green-700 fill-current" />
                   <span>Request Similar Build on WhatsApp</span>
                 </a>
               </div>

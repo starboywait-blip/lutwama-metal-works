@@ -60,7 +60,7 @@ export default function Footer() {
 
           {/* Quick Links (2 cols) */}
           <div className="lg:col-span-2">
-            <h4 className={footerHeading}>Navigation</h4>
+            <h3 className={footerHeading}>Navigation</h3>
             <ul>
               <li><a href="#home" className={footerLink}>Home Overview</a></li>
               <li><a href="#catalog" className={footerLink}>Fabrication Catalog</a></li>
@@ -71,7 +71,7 @@ export default function Footer() {
 
           {/* Catalog Categories (3 cols) */}
           <div className="lg:col-span-3">
-            <h4 className={footerHeading}>Fabrication Specialties</h4>
+            <h3 className={footerHeading}>Fabrication Specialties</h3>
             <ul>
               <li><a href="#catalog" className={footerLink}>Sliding & Swing Compound Gates</a></li>
               <li><a href="#catalog" className={footerLink}>Reinforced Front Security Doors</a></li>
@@ -85,7 +85,7 @@ export default function Footer() {
 
           {/* Workshop Details (3 cols) */}
           <div className="lg:col-span-3">
-            <h4 className={footerHeading}>Workshop Contact</h4>
+            <h3 className={footerHeading}>Workshop Contact</h3>
             <div className="space-y-4 text-[15px] text-slate-300">
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-royal-500 shrink-0 mt-0.5" aria-hidden="true" />
@@ -125,7 +125,7 @@ export default function Footer() {
             © {new Date().getFullYear()} <strong className="text-slate-200">Lutwama Metal Works</strong>. All rights reserved. Kibuye–Entebbe Road, Kampala, Uganda.
           </div>
           <div className="flex items-center gap-5">
-            <span className="stencil text-[10px] text-slate-500">Quality Ugandan Craftsmanship</span>
+            <span className="stencil text-[10px] text-slate-400">Quality Ugandan Craftsmanship</span>
             <button
               onClick={scrollToTop}
               className="inline-flex items-center gap-2 min-h-[44px] px-4 border border-navy-500 hover:border-royal-500 text-slate-200 hover:text-white font-display font-bold uppercase tracking-wider text-[15px] transition-colors"

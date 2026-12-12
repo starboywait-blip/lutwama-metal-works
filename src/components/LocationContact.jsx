@@ -77,7 +77,7 @@ export default function LocationContact() {
                 <div className="w-10 h-10 rounded-none bg-forge-50 text-royal-600 flex items-center justify-center mb-3">
                   <Phone className="w-5 h-5" />
                 </div>
-                <h4 className="font-bold text-slate-900 text-sm">Call / WhatsApp Hotline</h4>
+                <h3 className="font-bold text-slate-900 text-sm">Call / WhatsApp Hotline</h3>
                 <a
                   href={`tel:${OFFICIAL_PHONE_RAW}`}
                   className="text-lg font-black text-royal-600 block mt-1 hover:underline"
@@ -92,7 +92,7 @@ export default function LocationContact() {
                     href={getWhatsAppInquiryUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-green-600 hover:text-green-700"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-green-700 hover:text-green-800"
                   >
                     <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
                     <span>Open WhatsApp Chat</span>
@@ -105,7 +105,7 @@ export default function LocationContact() {
                 <div className="w-10 h-10 rounded-none bg-forge-50 text-royal-600 flex items-center justify-center mb-3">
                   <Clock className="w-5 h-5" />
                 </div>
-                <h4 className="font-bold text-slate-900 text-sm">Workshop Operating Hours</h4>
+                <h3 className="font-bold text-slate-900 text-sm">Workshop Operating Hours</h3>
                 <div className="text-xs text-slate-700 mt-2 space-y-1">
                   <p className="flex justify-between">
                     <span>Monday – Saturday:</span>
@@ -156,7 +156,7 @@ export default function LocationContact() {
                       <MapPin className="w-6 h-6 text-royal-500 animate-bounce" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-white text-sm">Lutwama Metal Works Workshop</h4>
+                      <h3 className="font-bold text-white text-sm">Lutwama Metal Works Workshop</h3>
                       <p className="text-xs text-slate-300">
                         Along Entebbe Road, just 2 minutes from Kibuye Roundabout heading towards Najjanankumbi / Entebbe.
                       </p>
@@ -212,11 +212,12 @@ export default function LocationContact() {
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Your Full Name *</label>
+                <label htmlFor="cf-name" className="block font-bold text-slate-700 mb-1">Your Full Name *</label>
                 <input
+                  id="cf-name"
                   type="text"
                   required
-                  placeholder="e.g. Sarah Namubiru"
+                  placeholder="e.g. Moses Ssekandi"
                   value={formState.name}
                   onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                   className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-none text-slate-800 text-xs focus:ring-2 focus:ring-royal-500/20"
@@ -224,8 +225,9 @@ export default function LocationContact() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Uganda Phone / WhatsApp *</label>
+                <label htmlFor="cf-phone" className="block font-bold text-slate-700 mb-1">Uganda Phone / WhatsApp *</label>
                 <input
+                  id="cf-phone"
                   type="tel"
                   required
                   placeholder="0705 311 635"
@@ -236,8 +238,9 @@ export default function LocationContact() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Area of Interest</label>
+                <label htmlFor="cf-topic" className="block font-bold text-slate-700 mb-1">Area of Interest</label>
                 <select
+                  id="cf-topic"
                   value={formState.service}
                   onChange={(e) => setFormState({ ...formState, service: e.target.value })}
                   className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-none text-slate-800 text-xs"
@@ -253,8 +256,9 @@ export default function LocationContact() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Your Message or Sizing Details *</label>
+                <label htmlFor="cf-message" className="block font-bold text-slate-700 mb-1">Your Message or Sizing Details *</label>
                 <textarea
+                  id="cf-message"
                   rows="4"
                   required
                   placeholder="Tell us about your project requirements, compound location, or timeline..."
@@ -275,7 +279,7 @@ export default function LocationContact() {
 
               {isSubmitted && (
                 <div className="p-3 bg-green-50 border border-green-200 rounded-none text-green-800 text-xs flex items-center gap-2 animate-fadeIn">
-                  <CheckCircle className="w-4 h-4 text-green-600 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-green-700 shrink-0" />
                   <span>Thank you! Your message has been recorded for the workshop to review.</span>
                 </div>
               )}
@@ -287,7 +291,7 @@ export default function LocationContact() {
                 href={getWhatsAppInquiryUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block font-bold text-green-600 hover:text-green-700 text-xs mt-1"
+                className="block font-bold text-green-700 hover:text-green-800 text-xs mt-1"
               >
                 Click to Chat Directly (+256 705 311 635)
               </a>

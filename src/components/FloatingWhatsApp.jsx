@@ -19,6 +19,8 @@ export default function FloatingWhatsApp() {
   const defaultGreeting = "Hello Lutwama Metal Works, I would like to inquire about your metal fabrication services.";
   const whatsappUrl = getWhatsAppInquiryUrl(defaultGreeting);
 
+  if (!pastHero) return null;
+
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end pointer-events-none">
 
@@ -50,11 +52,11 @@ export default function FloatingWhatsApp() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="pointer-events-auto group inline-flex items-center justify-center gap-2.5 min-w-[52px] min-h-[52px] bg-[#0F7A3F] hover:bg-[#0B6B37] text-white font-display font-bold uppercase tracking-wider text-[15px] px-3.5 sm:px-5 border-2 border-white shadow-[4px_4px_0_0_#0C0E11] transition-all hover:-translate-y-0.5 active:translate-y-0"
-        aria-label="Chat with Lutwama Metal Works on WhatsApp"
+        className="pointer-events-auto group inline-flex items-center justify-center gap-2.5 min-w-[52px] min-h-[52px] bg-[#0F7A3F] hover:bg-[#0B6B37] text-white font-display font-bold uppercase tracking-wider text-[15px] px-3.5 lg:px-5 border-2 border-white shadow-[4px_4px_0_0_#0C0E11] transition-all hover:-translate-y-0.5 active:translate-y-0"
+        aria-label={`WhatsApp: ${OFFICIAL_PHONE} - chat with Lutwama Metal Works`}
       >
         <WhatsAppIcon className="w-6 h-6 fill-current" aria-hidden="true" />
-        <span className="hidden sm:inline">
+        <span className="hidden lg:inline">
           WhatsApp: {OFFICIAL_PHONE}
         </span>
       </a>

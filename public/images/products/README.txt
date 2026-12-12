@@ -2,7 +2,7 @@
 
 Drop your real workshop and installation photographs into this folder using these exact filenames:
 
-- gate-1.jpg         -> Double-Leaf Sliding Security Gate
+- gate-1.webp         -> Double-Leaf Sliding Security Gate
 - door-1.jpg         -> Reinforced Steel Front Security Door
 - window-1.jpg       -> Modern Geometric Window Burglar Proofing Grill
 - dining-table-1.jpg -> Metallic 6-Seater Dining Table

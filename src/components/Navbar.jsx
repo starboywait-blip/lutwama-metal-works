@@ -31,7 +31,7 @@ export default function Navbar({ onOpenQuoteModal }) {
         <div className="flex items-center justify-between h-[68px] sm:h-[76px] gap-2 sm:gap-3">
 
           {/* Brand Logo */}
-          <a href="#home" className="flex items-center gap-2 sm:gap-3 group shrink-0" aria-label="Lutwama Metal Works, home">
+          <a href="#home" className="flex items-center gap-2 sm:gap-3 group shrink-0">
             <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 bg-white rounded-md overflow-hidden flex items-center justify-center border border-royal-400/40">
               <img src="/images/logo.jpg" alt="" width="89" height="94" className="w-full h-full object-contain" />
             </div>
